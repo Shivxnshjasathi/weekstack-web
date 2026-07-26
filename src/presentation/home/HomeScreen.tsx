@@ -59,7 +59,18 @@ export const HomeScreen: React.FC = () => {
       </div>
 
       {/* Main List */}
-      <div className="list-container">
+      <motion.div 
+        className="list-container"
+        initial="hidden"
+        animate="show"
+        variants={{
+          hidden: { opacity: 0 },
+          show: {
+            opacity: 1,
+            transition: { staggerChildren: 0.1 }
+          }
+        }}
+      >
         {state.isLoading ? (
           <div className="loading-state">Loading...</div>
         ) : (
@@ -68,7 +79,14 @@ export const HomeScreen: React.FC = () => {
             const tasks = state.tasksMap[date] || [];
 
             return (
-              <div key={date} className="day-section">
+              <motion.div 
+                key={date} 
+                className="day-section"
+                variants={{
+                  hidden: { opacity: 0, y: 20 },
+                  show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 300, damping: 24 } }
+                }}
+              >
                 <DayHeader
                   date={date}
                   isExpanded={isExpanded}
@@ -79,29 +97,64 @@ export const HomeScreen: React.FC = () => {
                 <AnimatePresence>
                   {isExpanded && (
                     <motion.div
-                      initial={{ height: 0, opacity: 0, overflow: 'hidden' }}
-                      animate={{ height: 'auto', opacity: 1, transitionEnd: { overflow: 'visible' } }}
-                      exit={{ height: 0, opacity: 0, overflow: 'hidden' }}
+                      initial="hidden"
+                      animate="visible"
+                      exit="hidden"
+                      variants={{
+                        visible: {
+                          height: 'auto',
+                          opacity: 1,
+                          transition: {
+                            height: { duration: 0.3 },
+                            opacity: { duration: 0.3 },
+                            staggerChildren: 0.05,
+                          },
+                          transitionEnd: { overflow: 'visible' }
+                        },
+                        hidden: {
+                          height: 0,
+                          opacity: 0,
+                          transition: {
+                            height: { duration: 0.3 },
+                            opacity: { duration: 0.2 }
+                          },
+                          transitionEnd: { overflow: 'hidden' }
+                        }
+                      }}
                       className="tasks-container"
                     >
-                      {tasks.map(task => (
-                        <TaskItem
+                      {tasks.map((task) => (
+                        <motion.div
                           key={task.id}
-                          task={task}
-                          onToggle={() => vm.toggleTask(task)}
-                          onUpdate={(text) => vm.updateTaskText(task, text)}
-                          onDelete={() => vm.deleteTask(task)}
-                          onFocus={() => task.id && vm.openTimer(task.id)}
-                          onShiftToTomorrow={() => vm.shiftTaskToTomorrow(task)}
-                          onShiftToInbox={() => vm.shiftToInbox(task)}
-                          onOpenNotes={() => task.id && vm.openNotes(task.id)}
-                          onOpenDuration={() => task.id && vm.openDurationPicker(task.id)}
-                          onOpenReminder={() => task.id && vm.openReminderPicker(task.id)}
-                          onToggleRecurring={() => task.id && vm.toggleTaskRecurring(task.id, task.recurringType || 0)}
-                        />
+                          variants={{
+                            hidden: { opacity: 0, y: -10 },
+                            visible: { opacity: 1, y: 0 }
+                          }}
+                          transition={{ type: "spring", stiffness: 300, damping: 24 }}
+                        >
+                          <TaskItem
+                            task={task}
+                            onToggle={() => vm.toggleTask(task)}
+                            onUpdate={(text) => vm.updateTaskText(task, text)}
+                            onDelete={() => vm.deleteTask(task)}
+                            onFocus={() => task.id && vm.openTimer(task.id)}
+                            onShiftToTomorrow={() => vm.shiftTaskToTomorrow(task)}
+                            onShiftToInbox={() => vm.shiftToInbox(task)}
+                            onOpenNotes={() => task.id && vm.openNotes(task.id)}
+                            onOpenDuration={() => task.id && vm.openDurationPicker(task.id)}
+                            onOpenReminder={() => task.id && vm.openReminderPicker(task.id)}
+                            onToggleRecurring={() => task.id && vm.toggleTaskRecurring(task.id, task.recurringType || 0)}
+                          />
+                        </motion.div>
                       ))}
                       
-                      <div className="add-task-input">
+                      <motion.div 
+                        className="add-task-input"
+                        variants={{
+                          hidden: { opacity: 0, y: -10 },
+                          visible: { opacity: 1, y: 0 }
+                        }}
+                      >
                         <Plus size={20} color="var(--text-secondary)" />
                         <input 
                           type="text" 
@@ -113,18 +166,24 @@ export const HomeScreen: React.FC = () => {
                             }
                           }}
                         />
-                      </div>
+                      </motion.div>
                     </motion.div>
                   )}
                 </AnimatePresence>
-              </div>
+              </motion.div>
             );
           })
         )}
         
         {/* Infinity Inbox Section */}
         {!state.isLoading && (
-          <div className="day-section inbox-section">
+          <motion.div 
+            className="day-section inbox-section"
+            variants={{
+              hidden: { opacity: 0, y: 20 },
+              show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 300, damping: 24 } }
+            }}
+          >
             <DayHeader
               date="9999-12-31"
               isExpanded={state.expandedDate === '9999-12-31'}
@@ -136,50 +195,86 @@ export const HomeScreen: React.FC = () => {
             <AnimatePresence>
               {state.expandedDate === '9999-12-31' && (
                 <motion.div
-                  initial={{ height: 0, opacity: 0, overflow: 'hidden' }}
-                  animate={{ height: 'auto', opacity: 1, transitionEnd: { overflow: 'visible' } }}
-                  exit={{ height: 0, opacity: 0, overflow: 'hidden' }}
-                  className="tasks-container"
-                >
-                  {state.inboxTasks.map(task => (
-                    <TaskItem
-                      key={task.id}
-                      task={task}
-                      onToggle={() => vm.toggleTask(task)}
-                      onUpdate={(text) => vm.updateTaskText(task, text)}
-                      onDelete={() => vm.deleteTask(task)}
-                      onFocus={() => task.id && vm.openTimer(task.id)}
-                      onShiftToTomorrow={() => vm.shiftTaskToTomorrow(task)}
-                      onShiftToInbox={() => vm.shiftToInbox(task)}
-                      onOpenNotes={() => task.id && vm.openNotes(task.id)}
-                      onOpenDuration={() => task.id && vm.openDurationPicker(task.id)}
-                      onOpenReminder={() => task.id && vm.openReminderPicker(task.id)}
-                      onToggleRecurring={() => task.id && vm.toggleTaskRecurring(task.id, task.recurringType || 0)}
-                    />
-                  ))}
-                  
-                  <div className="add-task-input">
-                    <Plus size={20} color="var(--text-secondary)" />
-                    <input 
-                      type="text" 
-                      placeholder="Add to Infinity Inbox..." 
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' && e.currentTarget.value.trim()) {
-                          vm.addTask(e.currentTarget.value.trim(), '9999-12-31');
-                          e.currentTarget.value = '';
+                      initial="hidden"
+                      animate="visible"
+                      exit="hidden"
+                      variants={{
+                        visible: {
+                          height: 'auto',
+                          opacity: 1,
+                          transition: {
+                            height: { duration: 0.3 },
+                            opacity: { duration: 0.3 },
+                            staggerChildren: 0.05,
+                          },
+                          transitionEnd: { overflow: 'visible' }
+                        },
+                        hidden: {
+                          height: 0,
+                          opacity: 0,
+                          transition: {
+                            height: { duration: 0.3 },
+                            opacity: { duration: 0.2 }
+                          },
+                          transitionEnd: { overflow: 'hidden' }
                         }
                       }}
-                    />
-                  </div>
+                      className="tasks-container"
+                    >
+                      {state.inboxTasks.map(task => (
+                        <motion.div
+                          key={task.id}
+                          variants={{
+                            hidden: { opacity: 0, y: -10 },
+                            visible: { opacity: 1, y: 0 }
+                          }}
+                          transition={{ type: "spring", stiffness: 300, damping: 24 }}
+                        >
+                          <TaskItem
+                            key={task.id}
+                            task={task}
+                            onToggle={() => vm.toggleTask(task)}
+                            onUpdate={(text) => vm.updateTaskText(task, text)}
+                            onDelete={() => vm.deleteTask(task)}
+                            onFocus={() => task.id && vm.openTimer(task.id)}
+                            onShiftToTomorrow={() => vm.shiftTaskToTomorrow(task)}
+                            onShiftToInbox={() => vm.shiftToInbox(task)}
+                            onOpenNotes={() => task.id && vm.openNotes(task.id)}
+                            onOpenDuration={() => task.id && vm.openDurationPicker(task.id)}
+                            onOpenReminder={() => task.id && vm.openReminderPicker(task.id)}
+                            onToggleRecurring={() => task.id && vm.toggleTaskRecurring(task.id, task.recurringType || 0)}
+                          />
+                        </motion.div>
+                      ))}
+                      
+                      <motion.div 
+                        className="add-task-input"
+                        variants={{
+                          hidden: { opacity: 0, y: -10 },
+                          visible: { opacity: 1, y: 0 }
+                        }}
+                      >
+                        <Plus size={20} color="var(--text-secondary)" />
+                        <input 
+                          type="text" 
+                          placeholder="Add to Infinity Inbox..." 
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' && e.currentTarget.value.trim()) {
+                              vm.addTask(e.currentTarget.value.trim(), '9999-12-31');
+                              e.currentTarget.value = '';
+                            }
+                          }}
+                        />
+                      </motion.div>
                 </motion.div>
               )}
             </AnimatePresence>
-          </div>
+          </motion.div>
         )}
         
         {/* Padding for bottom nav */}
-        <div style={{ height: '120px' }}></div>
-      </div>
+        <div style={{ height: '200px' }}></div>
+      </motion.div>
 
       {/* Bottom Identity Nexus Dock */}
       <div className="bottom-dock">
@@ -187,6 +282,7 @@ export const HomeScreen: React.FC = () => {
           className="nexus-node"
           animate={{ scale: [1, 1.05, 1] }}
           transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
+          whileHover={{ scale: 1.15, rotate: 90 }}
           onClick={() => navigate('/calendar')}
         >
           H

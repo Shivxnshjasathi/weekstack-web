@@ -3,6 +3,7 @@ import type { Task } from '../../domain/model/models';
 import { db } from '../../data/db';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { startOfWeek, endOfWeek, eachDayOfInterval, format, addDays, parseISO } from 'date-fns';
+import { SoundManager } from '../../utils/SoundManager';
 
 export interface HomeUiState {
   datesOfWeek: string[]; // ISO strings for dates
@@ -110,6 +111,7 @@ export function useHomeViewModel() {
       subtasks: []
     };
     await db.tasks.add(newTask);
+    SoundManager.playAdd();
   }, [state.tasksMap]);
 
   const toggleTask = useCallback(async (task: Task) => {
@@ -140,6 +142,11 @@ export function useHomeViewModel() {
       }
       
       await db.tasks.update(task.id, { isCompleted: willBeCompleted, lastUpdated: Date.now() });
+      if (willBeCompleted) {
+        SoundManager.playCheck();
+      } else {
+        SoundManager.playPop();
+      }
     }
   }, []);
 
@@ -152,6 +159,7 @@ export function useHomeViewModel() {
   const deleteTask = useCallback(async (task: Task) => {
     if (task.id) {
       await db.tasks.delete(task.id);
+      SoundManager.playDelete();
     }
   }, []);
 

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import type { Task } from '../../../domain/model/models';
 import { motion, useDragControls, AnimatePresence } from 'framer-motion';
 import type { PanInfo } from 'framer-motion';
-import { CheckSquare, Square, MoreVertical, Maximize2, Timer, Clock, Bell, Inbox, ArrowRight, XCircle, Repeat, AlignLeft } from 'lucide-react';
+import { CheckSquare, Square, MoreVertical, Maximize2, Timer, Clock, Bell, Inbox, ArrowRight, XCircle, Repeat, AlignLeft, Trash2 } from 'lucide-react';
 import clsx from 'clsx';
 import { createPortal } from 'react-dom';
 import './TaskItem.css';
@@ -84,8 +84,10 @@ export const TaskItem: React.FC<TaskItemProps> = ({
         dragConstraints={{ left: 0, right: 0 }}
         dragElastic={0.2}
         onDragEnd={handleDragEnd}
+        whileHover={{ scale: 1.01, boxShadow: "0px 4px 12px rgba(0, 0, 0, 0.05)" }}
         whileTap={{ scale: 0.98 }}
         className={clsx('task-item', { completed: task.isCompleted })}
+        style={{ touchAction: 'pan-y' }}
       >
         <div 
           className="drag-handle" 
@@ -165,6 +167,9 @@ export const TaskItem: React.FC<TaskItemProps> = ({
               </div>
               <div className="menu-item" onClick={() => { onToggleRecurring(); setIsMenuOpen(false); }}>
                 <XCircle size={16} color="var(--color-primary-accent)" /> <span style={{color: 'var(--color-primary-accent)'}}>{task.recurringType && task.recurringType > 0 ? 'Disable Recurring' : 'Make Recurring'}</span>
+              </div>
+              <div className="menu-item" onClick={() => { onDelete(); setIsMenuOpen(false); }}>
+                <Trash2 size={16} color="#ef4444" /> <span style={{color: '#ef4444'}}>Delete</span>
               </div>
             </motion.div>
           </Portal>

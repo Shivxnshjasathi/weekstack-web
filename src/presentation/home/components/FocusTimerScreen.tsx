@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { X, Play, Pause, RotateCcw, CheckCircle2 } from 'lucide-react';
 import type { Task } from '../../../domain/model/models';
 import './FocusTimerScreen.css';
@@ -95,9 +95,27 @@ export const FocusTimerScreen: React.FC<FocusTimerScreenProps> = ({ task, durati
           </svg>
           <div className="timer-text">
             {isFinished ? (
-              <span className="done-text">DONE</span>
+              <motion.span 
+                className="done-text"
+                initial={{ opacity: 0, scale: 0.5 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ type: 'spring' }}
+              >
+                DONE
+              </motion.span>
             ) : (
-              `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`
+              <AnimatePresence mode="popLayout">
+                <motion.span
+                  key={`${minutes}-${seconds}`}
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 10 }}
+                  transition={{ duration: 0.2 }}
+                  style={{ display: 'inline-block' }}
+                >
+                  {`${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`}
+                </motion.span>
+              </AnimatePresence>
             )}
           </div>
         </div>
@@ -105,12 +123,23 @@ export const FocusTimerScreen: React.FC<FocusTimerScreenProps> = ({ task, durati
         <div className="timer-controls">
           {!isFinished ? (
             <>
-              <button className="control-btn secondary" onClick={resetTimer}>
+              <motion.button 
+                className="control-btn secondary" 
+                onClick={resetTimer}
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
+              >
                 <RotateCcw size={24} />
-              </button>
-              <button className="control-btn primary" onClick={toggleTimer}>
+              </motion.button>
+              <motion.button 
+                className="control-btn primary" 
+                onClick={toggleTimer}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                layout
+              >
                 {isActive ? <Pause size={32} /> : <Play size={32} style={{ marginLeft: 4 }} />}
-              </button>
+              </motion.button>
               <div style={{ width: 64 }} /> {/* Spacer for balance */}
             </>
           ) : (
