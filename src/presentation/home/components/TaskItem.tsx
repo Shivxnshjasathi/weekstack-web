@@ -131,9 +131,9 @@ export const TaskItem: React.FC<TaskItemProps> = ({
         </div>
       </motion.div>
 
-      <AnimatePresence>
-        {isMenuOpen && menuCoords && (
-          <Portal>
+      <Portal>
+        <AnimatePresence>
+          {isMenuOpen && menuCoords && (
             <motion.div
               initial={{ opacity: 0, y: -10, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -172,9 +172,9 @@ export const TaskItem: React.FC<TaskItemProps> = ({
                 <Trash2 size={16} color="#ef4444" /> <span style={{color: '#ef4444'}}>Delete</span>
               </div>
             </motion.div>
-          </Portal>
-        )}
-      </AnimatePresence>
+          )}
+        </AnimatePresence>
+      </Portal>
     </div>
   );
 };
