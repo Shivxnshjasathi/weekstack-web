@@ -1,0 +1,52 @@
+:root {
+  /* Slate/Blue-Grey Theme (Matching screenshots) */
+  --color-deep-charcoal: #252932;
+  --color-surface-dark: #2C313C;
+  --color-light-grey: #9CA3AF;
+  --color-subtle-grey: #373D49;
+  --color-primary-accent: #78BFCB;
+  --color-high-contrast-white: #FFFFFF;
+
+  /* Progressive Header Shades (gets darker as you go down) */
+  --header-grey-1: var(--bg-color);
+  --header-grey-2: color-mix(in srgb, var(--bg-color), var(--text-primary) 3%);
+  --header-grey-3: color-mix(in srgb, var(--bg-color), var(--text-primary) 6%);
+  --header-grey-4: color-mix(in srgb, var(--bg-color), var(--text-primary) 9%);
+  --header-grey-5: color-mix(in srgb, var(--bg-color), var(--text-primary) 12%);
+  --header-grey-6: color-mix(in srgb, var(--bg-color), var(--text-primary) 15%);
+  --header-grey-7: color-mix(in srgb, var(--bg-color), var(--text-primary) 18%);
+  --header-grey-8: color-mix(in srgb, var(--bg-color), var(--text-primary) 21%);
+
+  /* Typography */
+  --font-primary: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-header: 'Oswald', var(--font-primary);
+  
+  /* Defaults for active theme (Dark / Obsidian Aesthetic) */
+  --bg-color: #121212;
+  --surface-color: #1E1E1E;
+  --text-primary: #FFFFFF;
+  --text-secondary: #9CA3AF;
+  --color-primary-accent: #FFFFFF;
+
+  /* Spacing & Layout */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+}
+
+[data-theme='light'] {
+  /* Light Theme (Sepia Aesthetic) */
+  --bg-color: #F4ECD8;
+  --surface-color: #EAE0C7;
+  --text-primary: #4C4639;
+  --text-secondary: #7A7261;
+  --color-primary-accent: #D08770;
+}

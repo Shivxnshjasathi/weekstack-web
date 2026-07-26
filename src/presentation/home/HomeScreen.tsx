@@ -1,0 +1,242 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useHomeViewModel } from './useHomeViewModel';
+import { DayHeader } from './components/DayHeader';
+import { TaskItem } from './components/TaskItem';
+import { AnalyticsBottomSheet } from './components/AnalyticsBottomSheet';
+import { NotesModal } from './components/NotesModal';
+import { FocusTimerScreen } from './components/FocusTimerScreen';
+import { DurationPickerBottomSheet } from './components/DurationPickerBottomSheet';
+import { ReminderPickerBottomSheet } from './components/ReminderPickerBottomSheet';
+import { Plus, BarChart2 } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import './HomeScreen.css';
+
+export const HomeScreen: React.FC = () => {
+  const vm = useHomeViewModel();
+  const navigate = useNavigate();
+  const { state } = vm;
+  const [isAnalyticsOpen, setIsAnalyticsOpen] = useState(false);
+
+  React.useEffect(() => {
+    document.documentElement.setAttribute('data-theme', state.isDarkMode ? 'dark' : 'light');
+    // Clean up old inline styles that might be stuck in the DOM from previous versions
+    for (let i = 1; i <= 7; i++) {
+      document.documentElement.style.removeProperty(`--header-grey-${i}`);
+    }
+    document.documentElement.style.removeProperty('--bg-color');
+    document.documentElement.style.removeProperty('--surface-color');
+    document.documentElement.style.removeProperty('--text-primary');
+    document.documentElement.style.removeProperty('--text-secondary');
+    document.documentElement.style.removeProperty('--color-primary-accent');
+  }, [state.isDarkMode]);
+
+  const getActiveTask = (taskId: number | null) => {
+    if (!taskId) return undefined;
+    for (const dateTasks of Object.values(state.tasksMap)) {
+      const task = dateTasks.find(t => t.id === taskId);
+      if (task) return task;
+    }
+    return state.inboxTasks.find(t => t.id === taskId);
+  };
+
+  const activeNotesTask = getActiveTask(state.activeTaskIdForNotes);
+  const activeTimerTask = getActiveTask(state.activeTaskIdForTimer);
+  const activeDurationTask = getActiveTask(state.activeTaskIdForDurationPicker);
+  const activeReminderTask = getActiveTask(state.activeTaskIdForReminderPicker);
+
+  // Generate the 7 header shades
+  const headerShades = Array.from({ length: 7 }, (_, i) => `var(--header-grey-${i + 1})`);
+
+  return (
+    <div className={`home-screen theme-${state.isDarkMode ? 'dark' : 'light'}`}>
+      {/* Top Bar */}
+      <div className="top-bar">
+        <h1 className="logo-text">HEPTA</h1>
+        <button className="settings-btn" onClick={() => navigate('/identity')}>
+          SETTINGS
+        </button>
+      </div>
+
+      {/* Main List */}
+      <div className="list-container">
+        {state.isLoading ? (
+          <div className="loading-state">Loading...</div>
+        ) : (
+          state.datesOfWeek.map((date, index) => {
+            const isExpanded = state.expandedDate === date;
+            const tasks = state.tasksMap[date] || [];
+
+            return (
+              <div key={date} className="day-section">
+                <DayHeader
+                  date={date}
+                  isExpanded={isExpanded}
+                  backgroundColor={headerShades[index]}
+                  onHeaderClick={() => vm.toggleDayExpansion(date)}
+                />
+                
+                <AnimatePresence>
+                  {isExpanded && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0, overflow: 'hidden' }}
+                      animate={{ height: 'auto', opacity: 1, transitionEnd: { overflow: 'visible' } }}
+                      exit={{ height: 0, opacity: 0, overflow: 'hidden' }}
+                      className="tasks-container"
+                    >
+                      {tasks.map(task => (
+                        <TaskItem
+                          key={task.id}
+                          task={task}
+                          onToggle={() => vm.toggleTask(task)}
+                          onUpdate={(text) => vm.updateTaskText(task, text)}
+                          onDelete={() => vm.deleteTask(task)}
+                          onFocus={() => task.id && vm.openTimer(task.id)}
+                          onShiftToTomorrow={() => vm.shiftTaskToTomorrow(task)}
+                          onShiftToInbox={() => vm.shiftToInbox(task)}
+                          onOpenNotes={() => task.id && vm.openNotes(task.id)}
+                          onOpenDuration={() => task.id && vm.openDurationPicker(task.id)}
+                          onOpenReminder={() => task.id && vm.openReminderPicker(task.id)}
+                          onToggleRecurring={() => task.id && vm.toggleTaskRecurring(task.id, task.recurringType || 0)}
+                        />
+                      ))}
+                      
+                      <div className="add-task-input">
+                        <Plus size={20} color="var(--text-secondary)" />
+                        <input 
+                          type="text" 
+                          placeholder="Add new task..." 
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' && e.currentTarget.value.trim()) {
+                              vm.addTask(e.currentTarget.value.trim(), date);
+                              e.currentTarget.value = '';
+                            }
+                          }}
+                        />
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })
+        )}
+        
+        {/* Infinity Inbox Section */}
+        {!state.isLoading && (
+          <div className="day-section inbox-section">
+            <DayHeader
+              date="9999-12-31"
+              isExpanded={state.expandedDate === '9999-12-31'}
+              backgroundColor="var(--header-grey-8)"
+              onHeaderClick={() => vm.toggleDayExpansion('9999-12-31')}
+              style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}
+            />
+            
+            <AnimatePresence>
+              {state.expandedDate === '9999-12-31' && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0, overflow: 'hidden' }}
+                  animate={{ height: 'auto', opacity: 1, transitionEnd: { overflow: 'visible' } }}
+                  exit={{ height: 0, opacity: 0, overflow: 'hidden' }}
+                  className="tasks-container"
+                >
+                  {state.inboxTasks.map(task => (
+                    <TaskItem
+                      key={task.id}
+                      task={task}
+                      onToggle={() => vm.toggleTask(task)}
+                      onUpdate={(text) => vm.updateTaskText(task, text)}
+                      onDelete={() => vm.deleteTask(task)}
+                      onFocus={() => task.id && vm.openTimer(task.id)}
+                      onShiftToTomorrow={() => vm.shiftTaskToTomorrow(task)}
+                      onShiftToInbox={() => vm.shiftToInbox(task)}
+                      onOpenNotes={() => task.id && vm.openNotes(task.id)}
+                      onOpenDuration={() => task.id && vm.openDurationPicker(task.id)}
+                      onOpenReminder={() => task.id && vm.openReminderPicker(task.id)}
+                      onToggleRecurring={() => task.id && vm.toggleTaskRecurring(task.id, task.recurringType || 0)}
+                    />
+                  ))}
+                  
+                  <div className="add-task-input">
+                    <Plus size={20} color="var(--text-secondary)" />
+                    <input 
+                      type="text" 
+                      placeholder="Add to Infinity Inbox..." 
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && e.currentTarget.value.trim()) {
+                          vm.addTask(e.currentTarget.value.trim(), '9999-12-31');
+                          e.currentTarget.value = '';
+                        }
+                      }}
+                    />
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        )}
+        
+        {/* Padding for bottom nav */}
+        <div style={{ height: '120px' }}></div>
+      </div>
+
+      {/* Bottom Identity Nexus Dock */}
+      <div className="bottom-dock">
+        <motion.div 
+          className="nexus-node"
+          animate={{ scale: [1, 1.05, 1] }}
+          transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
+          onClick={() => navigate('/calendar')}
+        >
+          H
+        </motion.div>
+        
+        <div className="analytics-pill glass" onClick={() => setIsAnalyticsOpen(true)}>
+          <BarChart2 size={16} color="var(--color-primary-accent)" />
+          <span>ANALYTICS</span>
+        </div>
+      </div>
+      
+      <AnalyticsBottomSheet 
+        isOpen={isAnalyticsOpen} 
+        onClose={() => setIsAnalyticsOpen(false)} 
+      />
+
+      <AnimatePresence>
+        {activeNotesTask && (
+          <NotesModal 
+            task={activeNotesTask}
+            onClose={vm.closeNotes}
+            onSave={(notes, subtasks) => activeNotesTask.id && vm.updateTaskNotes(activeNotesTask.id, notes, subtasks)}
+          />
+        )}
+        
+        {activeTimerTask && (
+          <FocusTimerScreen
+            task={activeTimerTask}
+            durationMinutes={activeTimerTask.duration || vm.state.selectedFocusDuration}
+            onClose={vm.closeTimer}
+            onComplete={() => activeTimerTask.id && vm.completeFocus(activeTimerTask.id)}
+          />
+        )}
+        
+        {activeDurationTask && (
+          <DurationPickerBottomSheet
+            currentDuration={activeDurationTask.duration}
+            onClose={vm.closeDurationPicker}
+            onSelect={(duration) => activeDurationTask.id && vm.updateTaskDuration(activeDurationTask.id, duration)}
+          />
+        )}
+        
+        {activeReminderTask && (
+          <ReminderPickerBottomSheet
+            currentReminderTime={activeReminderTask.reminderTime}
+            onClose={vm.closeReminderPicker}
+            onSave={(time) => activeReminderTask.id && vm.updateTaskReminder(activeReminderTask.id, time)}
+          />
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};

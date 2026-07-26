@@ -1,0 +1,242 @@
+.identity-screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  overflow-y: auto;
+}
+
+.id-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px;
+}
+
+.id-top-title {
+  font-size: 13px;
+  letter-spacing: 4px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.id-content {
+  padding: 0 24px;
+}
+
+.id-title {
+  font-family: var(--font-header);
+  font-size: 40px;
+  letter-spacing: 2px;
+  margin: 0;
+  line-height: 1;
+}
+
+.id-subtitle {
+  color: var(--color-primary-accent);
+  font-size: 14px;
+  font-weight: 500;
+  margin-top: 4px;
+  margin-bottom: 24px;
+}
+
+.id-description {
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 1.6;
+  margin-bottom: 40px;
+}
+
+.id-section-title {
+  font-size: 12px;
+  letter-spacing: 3px;
+  color: var(--text-secondary);
+  font-weight: 600;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  padding-bottom: 12px;
+  margin-bottom: 24px;
+}
+
+.id-section-desc {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 24px;
+  margin-top: -12px;
+}
+
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 20px 12px;
+  margin-bottom: 48px;
+}
+
+.theme-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.theme-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  border: 2px solid transparent;
+  transition: border-color 0.2s;
+}
+
+.theme-item.active .theme-circle {
+  border-color: var(--color-primary-accent);
+}
+
+.theme-name {
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.theme-item.active .theme-name {
+  color: var(--color-primary-accent);
+}
+
+.presets-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 48px;
+}
+
+.preset-card {
+  background-color: var(--header-grey-4);
+  padding: 20px 16px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.preset-title {
+  color: var(--color-primary-accent);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+.preset-desc {
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* NEW STYLES FOR ADDED SECTIONS */
+.id-flex-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 48px;
+}
+
+.id-flex-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.id-gap-16 {
+  gap: 16px;
+  margin-bottom: 48px;
+}
+
+.id-label-medium {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+  color: var(--text-primary);
+}
+
+.id-body-small {
+  font-size: 12px;
+  color: var(--text-secondary);
+  opacity: 0.7;
+}
+
+.id-body-small-light {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  opacity: 0.7;
+  margin-bottom: 48px;
+}
+
+.vault-toggle {
+  display: flex;
+  align-items: center;
+}
+
+.switch-track {
+  width: 48px;
+  height: 24px;
+  background-color: var(--header-grey-3);
+  border-radius: 12px;
+  position: relative;
+  cursor: pointer;
+}
+
+.switch-thumb {
+  width: 20px;
+  height: 20px;
+  background-color: var(--text-secondary);
+  border-radius: 50%;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  opacity: 0.3;
+}
+
+.feature-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.feature-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.feature-desc {
+  font-size: 12px;
+  color: var(--text-secondary);
+  opacity: 0.7;
+}
+
+.engine-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 48px;
+}
+
+.skill-chip {
+  background-color: rgba(255,255,255,0.05);
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.id-legal {
+  cursor: pointer;
+  margin-bottom: 32px;
+}
