@@ -283,7 +283,7 @@ export const HomeScreen: React.FC = () => {
           animate={{ scale: [1, 1.05, 1] }}
           transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
           whileHover={{ scale: 1.15, rotate: 90 }}
-          onClick={() => navigate('/calendar')}
+          onClick={() => navigate('/notes')}
         >
           H
         </motion.div>

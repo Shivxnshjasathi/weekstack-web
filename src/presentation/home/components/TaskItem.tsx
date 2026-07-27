@@ -40,19 +40,28 @@ export const TaskItem: React.FC<TaskItemProps> = ({
 }) => {
   const dragControls = useDragControls();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [menuCoords, setMenuCoords] = useState<{ top: number, right: number } | null>(null);
+  const [menuCoords, setMenuCoords] = useState<{ top?: number, bottom?: number, right: number } | null>(null);
 
   const handleMenuClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (isMenuOpen) {
       setIsMenuOpen(false);
-      setMenuCoords(null);
     } else {
       const rect = e.currentTarget.getBoundingClientRect();
-      setMenuCoords({
-        top: rect.bottom + 8,
-        right: window.innerWidth - rect.right
-      });
+      const menuHeightApprox = 380;
+      const spaceBelow = window.innerHeight - rect.bottom;
+      
+      if (spaceBelow < menuHeightApprox) {
+        setMenuCoords({
+          bottom: window.innerHeight - rect.top + 8,
+          right: window.innerWidth - rect.right
+        });
+      } else {
+        setMenuCoords({
+          top: rect.bottom + 8,
+          right: window.innerWidth - rect.right
+        });
+      }
       setIsMenuOpen(true);
     }
   };
@@ -135,15 +144,17 @@ export const TaskItem: React.FC<TaskItemProps> = ({
         <AnimatePresence>
           {isMenuOpen && menuCoords && (
             <motion.div
-              initial={{ opacity: 0, y: -10, scale: 0.95 }}
+              initial={{ opacity: 0, y: menuCoords.bottom ? 10 : -10, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -10, scale: 0.95 }}
+              exit={{ opacity: 0, y: menuCoords.bottom ? 10 : -10, scale: 0.95 }}
               transition={{ duration: 0.2 }}
               className="task-dropdown-menu"
               style={{
                 position: 'fixed',
-                top: menuCoords.top,
+                ...(menuCoords.top !== undefined ? { top: menuCoords.top } : {}),
+                ...(menuCoords.bottom !== undefined ? { bottom: menuCoords.bottom } : {}),
                 right: menuCoords.right,
+                transformOrigin: menuCoords.bottom ? 'bottom right' : 'top right'
               }}
               onClick={(e) => e.stopPropagation()}
             >

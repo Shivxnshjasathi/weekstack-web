@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import type { Task } from '../../domain/model/models';
 import { db } from '../../data/db';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -23,21 +23,17 @@ export interface HomeUiState {
 }
 
 export function useHomeViewModel() {
-  const [state, setState] = useState<HomeUiState>({
-    datesOfWeek: [],
-    tasksMap: {},
-    morningIntentionsMap: {},
-    inboxTasks: [],
-    expandedDate: format(new Date(), 'yyyy-MM-dd'),
-    isLoading: true,
+  const [uiState, setUiState] = useState({
+    datesOfWeek: [] as string[],
+    expandedDate: format(new Date(), 'yyyy-MM-dd') as string | null,
     isDarkMode: true,
     currentZenTheme: 'OBSIDIAN',
-    customThemeColor: null,
+    customThemeColor: null as string | null,
     selectedFocusDuration: 25,
-    activeTaskIdForNotes: null,
-    activeTaskIdForTimer: null,
-    activeTaskIdForDurationPicker: null,
-    activeTaskIdForReminderPicker: null,
+    activeTaskIdForNotes: null as number | null,
+    activeTaskIdForTimer: null as number | null,
+    activeTaskIdForDurationPicker: null as number | null,
+    activeTaskIdForReminderPicker: null as number | null,
   });
 
   const INBOX_DATE = '9999-12-31';
@@ -49,20 +45,28 @@ export function useHomeViewModel() {
     const end = endOfWeek(today, { weekStartsOn: 1 }); // Sunday
     const days = eachDayOfInterval({ start, end }).map(d => format(d, 'yyyy-MM-dd'));
     
-    setState(s => ({ ...s, datesOfWeek: days }));
+    setUiState(s => ({ ...s, datesOfWeek: days }));
   }, []);
 
   // Fetch tasks reactively using Dexie hooks
   const allTasks = useLiveQuery(() => db.tasks.toArray());
 
-  useEffect(() => {
-    if (!allTasks || state.datesOfWeek.length === 0) return;
+  // Derive tasks map during render instead of duplicating into a secondary state
+  const { tasksMap, morningIntentionsMap, inboxTasks, isLoading } = useMemo(() => {
+    if (!allTasks || uiState.datesOfWeek.length === 0) {
+      return {
+        tasksMap: {},
+        morningIntentionsMap: {},
+        inboxTasks: [],
+        isLoading: true
+      };
+    }
 
     const newTasksMap: Record<string, Task[]> = {};
     const newIntentionsMap: Record<string, Task | null> = {};
     const inbox: Task[] = [];
 
-    state.datesOfWeek.forEach(date => {
+    uiState.datesOfWeek.forEach(date => {
       newTasksMap[date] = [];
       newIntentionsMap[date] = null;
     });
@@ -70,26 +74,32 @@ export function useHomeViewModel() {
     allTasks.forEach(task => {
       if (task.targetDate === INBOX_DATE) {
         inbox.push(task);
-      } else if (task.isMorningIntention && state.datesOfWeek.includes(task.targetDate)) {
+      } else if (task.isMorningIntention && uiState.datesOfWeek.includes(task.targetDate)) {
         newIntentionsMap[task.targetDate] = task;
-      } else if (state.datesOfWeek.includes(task.targetDate)) {
+      } else if (uiState.datesOfWeek.includes(task.targetDate)) {
         newTasksMap[task.targetDate].push(task);
       }
     });
 
-    setState(s => ({
-      ...s,
+    return {
       tasksMap: newTasksMap,
       morningIntentionsMap: newIntentionsMap,
       inboxTasks: inbox,
-      isLoading: false,
-    }));
+      isLoading: false
+    };
+  }, [allTasks, uiState.datesOfWeek]);
 
-  }, [allTasks, state.datesOfWeek]);
+  const state: HomeUiState = {
+    ...uiState,
+    tasksMap,
+    morningIntentionsMap,
+    inboxTasks,
+    isLoading
+  };
 
   // Actions
   const toggleDayExpansion = useCallback((date: string) => {
-    setState(s => ({
+    setUiState(s => ({
       ...s,
       expandedDate: s.expandedDate === date ? null : date
     }));
@@ -177,17 +187,17 @@ export function useHomeViewModel() {
   }, []);
 
   // Modal actions
-  const openNotes = useCallback((taskId: number) => setState(s => ({ ...s, activeTaskIdForNotes: taskId })), []);
-  const closeNotes = useCallback(() => setState(s => ({ ...s, activeTaskIdForNotes: null })), []);
+  const openNotes = useCallback((taskId: number) => setUiState(s => ({ ...s, activeTaskIdForNotes: taskId })), []);
+  const closeNotes = useCallback(() => setUiState(s => ({ ...s, activeTaskIdForNotes: null })), []);
   
-  const openTimer = useCallback((taskId: number) => setState(s => ({ ...s, activeTaskIdForTimer: taskId })), []);
-  const closeTimer = useCallback(() => setState(s => ({ ...s, activeTaskIdForTimer: null })), []);
+  const openTimer = useCallback((taskId: number) => setUiState(s => ({ ...s, activeTaskIdForTimer: taskId })), []);
+  const closeTimer = useCallback(() => setUiState(s => ({ ...s, activeTaskIdForTimer: null })), []);
 
-  const openDurationPicker = useCallback((taskId: number) => setState(s => ({ ...s, activeTaskIdForDurationPicker: taskId })), []);
-  const closeDurationPicker = useCallback(() => setState(s => ({ ...s, activeTaskIdForDurationPicker: null })), []);
+  const openDurationPicker = useCallback((taskId: number) => setUiState(s => ({ ...s, activeTaskIdForDurationPicker: taskId })), []);
+  const closeDurationPicker = useCallback(() => setUiState(s => ({ ...s, activeTaskIdForDurationPicker: null })), []);
 
-  const openReminderPicker = useCallback((taskId: number) => setState(s => ({ ...s, activeTaskIdForReminderPicker: taskId })), []);
-  const closeReminderPicker = useCallback(() => setState(s => ({ ...s, activeTaskIdForReminderPicker: null })), []);
+  const openReminderPicker = useCallback((taskId: number) => setUiState(s => ({ ...s, activeTaskIdForReminderPicker: taskId })), []);
+  const closeReminderPicker = useCallback(() => setUiState(s => ({ ...s, activeTaskIdForReminderPicker: null })), []);
 
   // DB Updates
   const updateTaskDuration = useCallback(async (taskId: number, duration: number) => {
@@ -214,7 +224,7 @@ export function useHomeViewModel() {
       await db.tasks.update(taskId, { recurringType: 1, recurringGroupId: groupId, lastUpdated: Date.now() });
 
       // Clone to all other days of the week
-      const otherDates = state.datesOfWeek.filter(d => d !== task.targetDate);
+      const otherDates = uiState.datesOfWeek.filter(d => d !== task.targetDate);
       for (const d of otherDates) {
         const dayTasks = await db.tasks.where('targetDate').equals(d).toArray();
         const maxPos = dayTasks.length > 0 ? Math.max(...dayTasks.map(t => t.position)) : -1;
@@ -236,14 +246,14 @@ export function useHomeViewModel() {
       
       if (task.recurringGroupId) {
         // Delete all other instances in the recurring group
-        const allTasks = await db.tasks.toArray();
-        const toDelete = allTasks.filter(t => t.recurringGroupId === task.recurringGroupId && t.id !== taskId);
+        const all = await db.tasks.toArray();
+        const toDelete = all.filter(t => t.recurringGroupId === task.recurringGroupId && t.id !== taskId);
         for (const t of toDelete) {
           if (t.id) await db.tasks.delete(t.id);
         }
       }
     }
-  }, [state.datesOfWeek]);
+  }, [uiState.datesOfWeek]);
 
   const completeFocus = useCallback(async (taskId: number) => {
     await db.tasks.update(taskId, { isFocusCompleted: true, lastUpdated: Date.now() });
@@ -251,7 +261,7 @@ export function useHomeViewModel() {
   }, [closeTimer]);
 
   const toggleTheme = useCallback(() => {
-    setState(s => ({ ...s, isDarkMode: !s.isDarkMode }));
+    setUiState(s => ({ ...s, isDarkMode: !s.isDarkMode }));
   }, []);
 
   return {

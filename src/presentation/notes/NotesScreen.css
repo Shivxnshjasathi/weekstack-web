@@ -1,0 +1,154 @@
+.notes-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: var(--bg-color);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.notes-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  background: transparent;
+}
+
+.notes-header-date {
+  font-family: var(--font-header);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: 8px;
+  letter-spacing: -0.5px;
+}
+
+.notes-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 0 24px 24px 24px;
+  overflow: hidden; /* textarea scrolls internally */
+}
+
+/* iOS Segmented Control Style */
+.segmented-control {
+  display: flex;
+  background: var(--header-grey-2);
+  border-radius: var(--radius-full);
+  padding: 4px;
+  margin-bottom: 24px;
+  position: relative;
+}
+
+.segmented-btn {
+  flex: 1;
+  padding: 8px 16px;
+  border-radius: var(--radius-full);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  z-index: 1;
+  transition: color 0.3s ease;
+}
+
+.segmented-btn.active {
+  color: var(--bg-color);
+}
+
+.segmented-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  width: calc(50% - 4px);
+  background: var(--color-primary-accent);
+  border-radius: var(--radius-full);
+  z-index: 0;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+/* Borderless Premium Textarea */
+.notes-textarea-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  min-height: 0; /* allows flex shrinking */
+}
+
+.notes-textarea {
+  flex: 1;
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+  color: var(--text-primary);
+  font-size: 16px;
+  line-height: 1.6;
+  font-family: var(--font-primary);
+  padding: 0;
+  margin-bottom: 24px;
+}
+
+.notes-textarea::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.5;
+}
+
+/* Subtle Tasks Section at Bottom */
+.notes-tasks-section {
+  border-top: 1px solid var(--header-grey-2);
+  padding-top: 16px;
+  max-height: 30%;
+  overflow-y: auto;
+}
+
+.notes-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.notes-task-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  font-size: 14px;
+  color: var(--text-primary);
+  transition: opacity 0.2s;
+  cursor: pointer;
+}
+
+.notes-task-item.completed {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+.notes-save-indicator {
+  position: absolute;
+  top: -24px;
+  right: 0;
+  font-size: 11px;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+@media (min-width: 800px) {
+  .notes-content, .notes-top-bar {
+    max-width: 800px;
+    width: 100%;
+    margin: 0 auto;
+  }
+}

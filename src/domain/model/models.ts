@@ -40,3 +40,11 @@ export interface CalendarEvent {
   calendarName?: string;
   date: string; // ISO String
 }
+
+export interface DailyNote {
+  id?: number;
+  dateKey: string; // ISO String format 'yyyy-MM-dd'
+  workContent?: string;
+  personalContent?: string;
+  lastUpdated: number;
+}
