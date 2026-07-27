@@ -12,7 +12,7 @@ export interface HomeUiState {
   inboxTasks: Task[];
   expandedDate: string | null;
   isLoading: boolean;
-  isDarkMode: boolean;
+  activeTheme: string;
   currentZenTheme: string;
   customThemeColor: string | null;
   selectedFocusDuration: number;
@@ -26,7 +26,7 @@ export function useHomeViewModel() {
   const [uiState, setUiState] = useState({
     datesOfWeek: [] as string[],
     expandedDate: format(new Date(), 'yyyy-MM-dd') as string | null,
-    isDarkMode: true,
+    activeTheme: localStorage.getItem('hepta_theme') || 'obsidian',
     currentZenTheme: 'OBSIDIAN',
     customThemeColor: null as string | null,
     selectedFocusDuration: 25,
@@ -80,6 +80,9 @@ export function useHomeViewModel() {
         newTasksMap[task.targetDate].push(task);
       }
     });
+
+    Object.values(newTasksMap).forEach(tasks => tasks.sort((a, b) => a.position - b.position));
+    inbox.sort((a, b) => a.position - b.position);
 
     return {
       tasksMap: newTasksMap,
@@ -269,8 +272,26 @@ export function useHomeViewModel() {
     closeTimer();
   }, [closeTimer]);
 
-  const toggleTheme = useCallback(() => {
-    setUiState(s => ({ ...s, isDarkMode: !s.isDarkMode }));
+  const reorderTasks = useCallback(async (date: string, newOrder: Task[]) => {
+    // Optimistic update isn't strictly necessary since Dexie is fast, but we update DB directly
+    const updates = newOrder.map((task, index) => ({
+      id: task.id,
+      position: index
+    }));
+    
+    // Batch update
+    await db.transaction('rw', db.tasks, async () => {
+      for (const update of updates) {
+        if (update.id) {
+          await db.tasks.update(update.id, { position: update.position, lastUpdated: Date.now() });
+        }
+      }
+    });
+  }, []);
+
+  const changeTheme = useCallback((theme: string) => {
+    localStorage.setItem('hepta_theme', theme);
+    setUiState(s => ({ ...s, activeTheme: theme }));
   }, []);
 
   return {
@@ -282,7 +303,7 @@ export function useHomeViewModel() {
     deleteTask,
     shiftToInbox,
     shiftTaskToTomorrow,
-    toggleTheme,
+    changeTheme,
     openNotes,
     closeNotes,
     openTimer,
@@ -296,5 +317,6 @@ export function useHomeViewModel() {
     updateTaskNotes,
     toggleTaskRecurring,
     completeFocus,
+    reorderTasks,
   };
 }

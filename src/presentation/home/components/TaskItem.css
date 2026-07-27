@@ -19,7 +19,8 @@
 }
 
 .drag-handle {
-  display: none;
+  display: flex;
+  margin-right: -8px;
 }
 
 .task-checkbox {

@@ -70,6 +70,15 @@ export const FocusTimerScreen: React.FC<FocusTimerScreenProps> = ({ task, durati
       exit={{ opacity: 0, scale: 1.05 }}
       transition={{ duration: 0.3 }}
     >
+      <motion.div 
+        className="zen-ambient-bg"
+        animate={{ 
+          scale: isActive ? [1, 1.05, 1] : 1,
+          opacity: isActive ? [0.3, 0.5, 0.3] : 0.1
+        }}
+        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+      />
+      
       <div className="focus-header">
         <button className="icon-btn" onClick={onClose}><X size={24} /></button>
         <span className="focus-mode-label">FOCUS MODE</span>

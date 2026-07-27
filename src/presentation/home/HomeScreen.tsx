@@ -9,7 +9,7 @@ import { FocusTimerScreen } from './components/FocusTimerScreen';
 import { DurationPickerBottomSheet } from './components/DurationPickerBottomSheet';
 import { ReminderPickerBottomSheet } from './components/ReminderPickerBottomSheet';
 import { Plus, BarChart2 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, Reorder } from 'framer-motion';
 import './HomeScreen.css';
 
 export const HomeScreen: React.FC = () => {
@@ -19,7 +19,7 @@ export const HomeScreen: React.FC = () => {
   const [isAnalyticsOpen, setIsAnalyticsOpen] = useState(false);
 
   React.useEffect(() => {
-    document.documentElement.setAttribute('data-theme', state.isDarkMode ? 'dark' : 'light');
+    document.documentElement.className = `theme-${state.activeTheme}`;
     // Clean up old inline styles that might be stuck in the DOM from previous versions
     for (let i = 1; i <= 7; i++) {
       document.documentElement.style.removeProperty(`--header-grey-${i}`);
@@ -29,7 +29,7 @@ export const HomeScreen: React.FC = () => {
     document.documentElement.style.removeProperty('--text-primary');
     document.documentElement.style.removeProperty('--text-secondary');
     document.documentElement.style.removeProperty('--color-primary-accent');
-  }, [state.isDarkMode]);
+  }, [state.activeTheme]);
 
   const getActiveTask = (taskId: number | null) => {
     if (!taskId) return undefined;
@@ -49,7 +49,7 @@ export const HomeScreen: React.FC = () => {
   const headerShades = Array.from({ length: 7 }, (_, i) => `var(--header-grey-${i + 1})`);
 
   return (
-    <div className={`home-screen theme-${state.isDarkMode ? 'dark' : 'light'}`}>
+    <div className={`home-screen theme-${state.activeTheme}`}>
       {/* Top Bar */}
       <div className="top-bar">
         <h1 className="logo-text">HEPTA</h1>
@@ -123,16 +123,10 @@ export const HomeScreen: React.FC = () => {
                       }}
                       className="tasks-container"
                     >
-                      {tasks.map((task) => (
-                        <motion.div
-                          key={task.id}
-                          variants={{
-                            hidden: { opacity: 0, y: -10 },
-                            visible: { opacity: 1, y: 0 }
-                          }}
-                          transition={{ type: "spring", stiffness: 300, damping: 24 }}
-                        >
+                      <Reorder.Group axis="y" values={tasks} onReorder={(newOrder) => vm.reorderTasks(date, newOrder)} style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+                        {tasks.map((task) => (
                           <TaskItem
+                            key={task.id}
                             task={task}
                             onToggle={() => vm.toggleTask(task)}
                             onUpdate={(text) => vm.updateTaskText(task, text)}
@@ -145,8 +139,8 @@ export const HomeScreen: React.FC = () => {
                             onOpenReminder={() => task.id && vm.openReminderPicker(task.id)}
                             onToggleRecurring={() => task.id && vm.toggleTaskRecurring(task.id, task.recurringType || 0)}
                           />
-                        </motion.div>
-                      ))}
+                        ))}
+                      </Reorder.Group>
                       
                       <motion.div 
                         className="add-task-input"
@@ -221,15 +215,8 @@ export const HomeScreen: React.FC = () => {
                       }}
                       className="tasks-container"
                     >
-                      {state.inboxTasks.map(task => (
-                        <motion.div
-                          key={task.id}
-                          variants={{
-                            hidden: { opacity: 0, y: -10 },
-                            visible: { opacity: 1, y: 0 }
-                          }}
-                          transition={{ type: "spring", stiffness: 300, damping: 24 }}
-                        >
+                      <Reorder.Group axis="y" values={state.inboxTasks} onReorder={(newOrder) => vm.reorderTasks('9999-12-31', newOrder)} style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+                        {state.inboxTasks.map(task => (
                           <TaskItem
                             key={task.id}
                             task={task}
@@ -244,8 +231,8 @@ export const HomeScreen: React.FC = () => {
                             onOpenReminder={() => task.id && vm.openReminderPicker(task.id)}
                             onToggleRecurring={() => task.id && vm.toggleTaskRecurring(task.id, task.recurringType || 0)}
                           />
-                        </motion.div>
-                      ))}
+                        ))}
+                      </Reorder.Group>
                       
                       <motion.div 
                         className="add-task-input"

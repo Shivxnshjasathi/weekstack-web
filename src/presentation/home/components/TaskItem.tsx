@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import type { Task } from '../../../domain/model/models';
-import { motion, useDragControls, AnimatePresence } from 'framer-motion';
+import { motion, useDragControls, AnimatePresence, Reorder } from 'framer-motion';
 import type { PanInfo } from 'framer-motion';
-import { CheckSquare, Square, MoreVertical, Maximize2, Timer, Clock, Bell, Inbox, ArrowRight, XCircle, Repeat, AlignLeft, Trash2 } from 'lucide-react';
+import { CheckSquare, Square, MoreVertical, Maximize2, Timer, Clock, Bell, Inbox, ArrowRight, XCircle, Repeat, AlignLeft, Trash2, GripVertical } from 'lucide-react';
 import clsx from 'clsx';
 import { createPortal } from 'react-dom';
 import './TaskItem.css';
@@ -38,9 +38,48 @@ export const TaskItem: React.FC<TaskItemProps> = ({
   onOpenReminder,
   onToggleRecurring,
 }) => {
-  const dragControls = useDragControls();
+  const horizontalDragControls = useDragControls();
+  const verticalDragControls = useDragControls();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [menuCoords, setMenuCoords] = useState<{ top?: number, bottom?: number, right: number } | null>(null);
+  const timeoutRef = React.useRef<NodeJS.Timeout>();
+  const lastPosRef = React.useRef<{x: number, y: number} | null>(null);
+
+  const handlePointerDown = (e: React.PointerEvent) => {
+    if (e.button !== 0 && e.button !== undefined) return;
+    
+    const target = e.target as HTMLElement;
+    if (target.tagName.toLowerCase() === 'input' || target.closest('.task-checkbox') || target.closest('.task-options')) {
+      return;
+    }
+
+    const nativeEvent = e.nativeEvent;
+    lastPosRef.current = { x: e.clientX, y: e.clientY };
+    
+    timeoutRef.current = setTimeout(() => {
+      if (navigator.vibrate) navigator.vibrate(50);
+      verticalDragControls.start(nativeEvent);
+    }, 400);
+  };
+
+  const cancelLongPress = () => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = undefined;
+    }
+    lastPosRef.current = null;
+  };
+
+  const handlePointerMove = (e: React.PointerEvent) => {
+    if (!timeoutRef.current || !lastPosRef.current) return;
+    
+    const dx = Math.abs(e.clientX - lastPosRef.current.x);
+    const dy = Math.abs(e.clientY - lastPosRef.current.y);
+    
+    if (dx > 10 || dy > 10) {
+      cancelLongPress();
+    }
+  };
 
   const handleMenuClick = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -85,27 +124,29 @@ export const TaskItem: React.FC<TaskItemProps> = ({
   };
 
   return (
-    <div className="task-item-wrapper">
+    <Reorder.Item 
+      value={task} 
+      id={task.id?.toString()}
+      className="task-item-wrapper"
+      dragListener={false}
+      dragControls={verticalDragControls}
+    >
       <motion.div
         layout
         drag="x"
-        dragControls={dragControls}
+        dragControls={horizontalDragControls}
         dragConstraints={{ left: 0, right: 0 }}
         dragElastic={0.2}
         onDragEnd={handleDragEnd}
+        onPointerDown={handlePointerDown}
+        onPointerUp={cancelLongPress}
+        onPointerMove={handlePointerMove}
+        onPointerCancel={cancelLongPress}
         whileHover={{ scale: 1.01, boxShadow: "0px 4px 12px rgba(0, 0, 0, 0.05)" }}
         whileTap={{ scale: 0.98 }}
         className={clsx('task-item', { completed: task.isCompleted })}
-        style={{ touchAction: 'pan-y' }}
+        style={{ touchAction: 'pan-y', userSelect: 'none' }}
       >
-        <div 
-          className="drag-handle" 
-          onPointerDown={(e) => dragControls.start(e)}
-          style={{ touchAction: "none" }}
-        >
-          {/* Invisible grab area or faint grip */}
-        </div>
-
         <div className="task-checkbox" onClick={onToggle}>
           {task.isCompleted ? (
             <CheckSquare size={20} color="var(--color-primary-accent)" />
@@ -186,6 +227,6 @@ export const TaskItem: React.FC<TaskItemProps> = ({
           )}
         </AnimatePresence>
       </Portal>
-    </div>
+    </Reorder.Item>
   );
 };

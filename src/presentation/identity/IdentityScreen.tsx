@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, ShieldAlert } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -22,6 +22,24 @@ const itemVariants: Variants = {
 
 export const IdentityScreen: React.FC = () => {
   const navigate = useNavigate();
+  const [activeTheme, setActiveTheme] = useState('obsidian');
+
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('hepta_theme') || 'obsidian';
+    setActiveTheme(savedTheme);
+  }, []);
+
+  const handleThemeChange = (theme: string) => {
+    setActiveTheme(theme);
+    localStorage.setItem('hepta_theme', theme);
+    document.documentElement.className = `theme-${theme}`;
+  };
+
+  const themes = [
+    { id: 'obsidian', name: 'OBSIDIAN', color: '#121212' },
+    { id: 'daylight', name: 'DAYLIGHT', color: '#F8F9FA' },
+    { id: 'midnight', name: 'MIDNIGHT', color: '#0B1121' }
+  ];
 
   return (
     <div className="identity-screen">
@@ -57,6 +75,25 @@ export const IdentityScreen: React.FC = () => {
           <p className="id-body-small-light">
             We believe that productivity thrives in a 'Flow State'. HEPTA is engineered to remove distractions with a sleek, dark-mode-first aesthetic (Obsidian & Indigo) that feels premium and calming. Every interaction, from checking off a task to shifting an intention to tomorrow, is designed to be frictionless.
           </p>
+        </motion.div>
+
+        <motion.div className="id-section" variants={itemVariants}>
+          <h2 className="id-section-title">AESTHETIC</h2>
+          <div className="theme-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+            {themes.map(t => (
+              <div 
+                key={t.id} 
+                className={`theme-item ${activeTheme === t.id ? 'active' : ''}`}
+                onClick={() => handleThemeChange(t.id)}
+              >
+                <div 
+                  className="theme-circle" 
+                  style={{ backgroundColor: t.color, border: activeTheme === t.id ? '2px solid var(--color-primary-accent)' : '2px solid rgba(255,255,255,0.1)' }} 
+                />
+                <span className="theme-name">{t.name}</span>
+              </div>
+            ))}
+          </div>
         </motion.div>
 
         <motion.div className="id-section" variants={itemVariants}>
