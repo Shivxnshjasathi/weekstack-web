@@ -45,6 +45,24 @@ export const TaskItem: React.FC<TaskItemProps> = ({
   const timeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastPosRef = React.useRef<{x: number, y: number} | null>(null);
 
+  const [localText, setLocalText] = useState(task.text);
+  const updateTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  React.useEffect(() => {
+    setLocalText(task.text);
+  }, [task.text]);
+
+  const handleTextChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newText = e.target.value;
+    setLocalText(newText);
+    
+    if (updateTimeoutRef.current) clearTimeout(updateTimeoutRef.current);
+    
+    updateTimeoutRef.current = setTimeout(() => {
+      onUpdate(newText);
+    }, 400);
+  };
+
   const handlePointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0 && e.button !== undefined) return;
     
@@ -130,6 +148,11 @@ export const TaskItem: React.FC<TaskItemProps> = ({
       className="task-item-wrapper"
       dragListener={false}
       dragControls={verticalDragControls}
+      whileTap={{ scale: 0.98, transition: { type: "spring", stiffness: 400, damping: 20 } }}
+      variants={{
+        hidden: { opacity: 0, y: -20, rotateX: -30 },
+        visible: { opacity: 1, y: 0, rotateX: 0, transition: { type: 'spring', stiffness: 350, damping: 25 } }
+      }}
     >
       <motion.div
         layout
@@ -145,9 +168,30 @@ export const TaskItem: React.FC<TaskItemProps> = ({
         whileHover={{ scale: 1.01, boxShadow: "0px 4px 12px rgba(0, 0, 0, 0.05)" }}
         whileTap={{ scale: 0.98 }}
         className={clsx('task-item', { completed: task.isCompleted })}
-        style={{ touchAction: 'pan-y', userSelect: 'none' }}
+        style={{ touchAction: 'pan-y', userSelect: 'none', position: 'relative', overflow: 'hidden' }}
       >
-        <div className="task-checkbox" onClick={onToggle}>
+        <AnimatePresence>
+          {task.isCompleted && (
+            <motion.div
+              initial={{ x: '-100%', opacity: 0 }}
+              animate={{ x: '100%', opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.6, ease: "easeInOut" }}
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                width: '100%',
+                height: '100%',
+                background: 'linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent)',
+                pointerEvents: 'none',
+                zIndex: 1
+              }}
+            />
+          )}
+        </AnimatePresence>
+
+        <div className="task-checkbox" onClick={onToggle} style={{ zIndex: 2 }}>
           {task.isCompleted ? (
             <CheckSquare size={20} color="var(--color-primary-accent)" />
           ) : (
@@ -158,8 +202,8 @@ export const TaskItem: React.FC<TaskItemProps> = ({
         <input
           type="text"
           className="task-input"
-          value={task.text}
-          onChange={(e) => onUpdate(e.target.value)}
+          value={localText}
+          onChange={handleTextChange}
           placeholder="New Task"
           onClick={(e) => e.stopPropagation()}
         />

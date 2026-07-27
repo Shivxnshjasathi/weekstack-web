@@ -77,7 +77,13 @@ export const AnalyticsBottomSheet: React.FC<Props> = ({ isOpen, onClose }) => {
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
-            transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+            transition={{ type: 'spring', damping: 25, stiffness: 300, mass: 0.8 }}
+            drag="y"
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0, bottom: 1 }}
+            onDragEnd={(_e, info) => {
+              if (info.offset.y > 100) onClose();
+            }}
           >
             <div className="bottom-sheet-drag-handle" />
             

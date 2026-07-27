@@ -5,8 +5,22 @@ import { format, parseISO, isValid } from 'date-fns';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../data/db';
 import { motion, AnimatePresence } from 'framer-motion';
+import type { Variants } from 'framer-motion';
 import { SoundManager } from '../../utils/SoundManager';
 import './NotesScreen.css';
+
+const containerVariants: Variants = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: { staggerChildren: 0.1 }
+  }
+};
+
+const itemVariants: Variants = {
+  hidden: { opacity: 0, y: 30, filter: 'blur(10px)' },
+  show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { type: "spring", stiffness: 300, damping: 24 } }
+};
 
 export const NotesScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -81,18 +95,28 @@ export const NotesScreen: React.FC = () => {
 
   return (
     <div className="notes-screen">
-      <div className="notes-top-bar">
+      <motion.div 
+        className="notes-top-bar"
+        initial={{ opacity: 0, y: -20, filter: 'blur(5px)' }}
+        animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+        transition={{ type: "spring", stiffness: 300, damping: 25, delay: 0.1 }}
+      >
         <ArrowLeft size={24} color="var(--text-primary)" onClick={() => navigate('/')} style={{cursor: 'pointer'}} />
         <CalendarIcon size={24} color="var(--text-primary)" onClick={() => navigate('/calendar')} style={{cursor: 'pointer'}} />
-      </div>
+      </motion.div>
 
-      <div className="notes-content">
-        <div style={{ marginBottom: '24px' }}>
+      <motion.div 
+        className="notes-content"
+        variants={containerVariants}
+        initial="hidden"
+        animate="show"
+      >
+        <motion.div style={{ marginBottom: '24px' }} variants={itemVariants}>
           <h1 className="notes-header-date">{format(selectedDate, 'MMM d, yyyy')}</h1>
-        </div>
+        </motion.div>
 
         {/* Segmented Control */}
-        <div className="segmented-control">
+        <motion.div className="segmented-control" variants={itemVariants}>
           <motion.div 
             className="segmented-indicator"
             layout
@@ -115,10 +139,10 @@ export const NotesScreen: React.FC = () => {
           >
             Personal
           </button>
-        </div>
+        </motion.div>
 
         {/* Premium Textarea */}
-        <div className="notes-textarea-container">
+        <motion.div className="notes-textarea-container" variants={itemVariants}>
           {isSaving && (
             <motion.div 
               className="notes-save-indicator"
@@ -156,10 +180,10 @@ export const NotesScreen: React.FC = () => {
               />
             )}
           </AnimatePresence>
-        </div>
+        </motion.div>
 
         {/* Tasks Section */}
-        <div className="notes-tasks-section">
+        <motion.div className="notes-tasks-section" variants={itemVariants}>
           <h3 className="notes-section-title">TASKS</h3>
           <AnimatePresence>
             {tasks.length === 0 ? (
@@ -184,8 +208,8 @@ export const NotesScreen: React.FC = () => {
               ))
             )}
           </AnimatePresence>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
     </div>
   );
 };

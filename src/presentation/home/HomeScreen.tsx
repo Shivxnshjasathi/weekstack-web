@@ -10,6 +10,7 @@ import { DurationPickerBottomSheet } from './components/DurationPickerBottomShee
 import { ReminderPickerBottomSheet } from './components/ReminderPickerBottomSheet';
 import { Plus, BarChart2 } from 'lucide-react';
 import { motion, AnimatePresence, Reorder } from 'framer-motion';
+import clsx from 'clsx';
 import './HomeScreen.css';
 
 export const HomeScreen: React.FC = () => {
@@ -51,16 +52,22 @@ export const HomeScreen: React.FC = () => {
   return (
     <div className={`home-screen theme-${state.activeTheme}`}>
       {/* Top Bar */}
-      <div className="top-bar">
+      <motion.div 
+        className="top-bar"
+        initial={{ opacity: 0, y: -20, filter: 'blur(5px)' }}
+        animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+        transition={{ type: "spring", stiffness: 300, damping: 25, delay: 0.1 }}
+      >
         <h1 className="logo-text">HEPTA</h1>
         <button className="settings-btn" onClick={() => navigate('/identity')}>
           SETTINGS
         </button>
-      </div>
+      </motion.div>
 
       {/* Main List */}
       <motion.div 
         className="list-container"
+        style={{ overscrollBehaviorY: 'contain' }}
         initial="hidden"
         animate="show"
         variants={{
@@ -77,13 +84,14 @@ export const HomeScreen: React.FC = () => {
           state.datesOfWeek.map((date, index) => {
             const isExpanded = state.expandedDate === date;
             const tasks = state.tasksMap[date] || [];
+            const isDayComplete = tasks.length > 0 && tasks.every(t => t.isCompleted);
 
             return (
               <motion.div 
                 key={date} 
-                className="day-section"
+                className={clsx("day-section", { "celebration-aura": isDayComplete })}
                 variants={{
-                  hidden: { opacity: 0, y: 20 },
+                  hidden: { opacity: 0, y: 30 },
                   show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 300, damping: 24 } }
                 }}
               >
@@ -145,8 +153,8 @@ export const HomeScreen: React.FC = () => {
                       <motion.div 
                         className="add-task-input"
                         variants={{
-                          hidden: { opacity: 0, y: -10 },
-                          visible: { opacity: 1, y: 0 }
+                          hidden: { opacity: 0, y: -10, scale: 0.98 },
+                          visible: { opacity: 1, y: 0, scale: 1 }
                         }}
                       >
                         <Plus size={20} color="var(--text-secondary)" />
@@ -174,8 +182,8 @@ export const HomeScreen: React.FC = () => {
           <motion.div 
             className="day-section inbox-section"
             variants={{
-              hidden: { opacity: 0, y: 20 },
-              show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 300, damping: 24 } }
+              hidden: { opacity: 0, y: 30, filter: 'blur(10px)' },
+              show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { type: 'spring', stiffness: 300, damping: 24 } }
             }}
           >
             <DayHeader
@@ -237,8 +245,8 @@ export const HomeScreen: React.FC = () => {
                       <motion.div 
                         className="add-task-input"
                         variants={{
-                          hidden: { opacity: 0, y: -10 },
-                          visible: { opacity: 1, y: 0 }
+                          hidden: { opacity: 0, y: -10, scale: 0.98 },
+                          visible: { opacity: 1, y: 0, scale: 1 }
                         }}
                       >
                         <Plus size={20} color="var(--text-secondary)" />
@@ -263,23 +271,31 @@ export const HomeScreen: React.FC = () => {
         <div style={{ height: '200px' }}></div>
       </motion.div>
 
-      {/* Bottom Identity Nexus Dock */}
-      <div className="bottom-dock">
+      <motion.div 
+        className="bottom-dock"
+        initial={{ opacity: 0, y: 40 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ type: "spring", stiffness: 300, damping: 25, delay: 0.4 }}
+      >
         <motion.div 
           className="nexus-node"
-          animate={{ scale: [1, 1.05, 1] }}
-          transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
-          whileHover={{ scale: 1.15, rotate: 90 }}
+          whileHover={{ scale: 1.15 }}
+          whileTap={{ scale: 0.85, transition: { type: "spring", stiffness: 400, damping: 10 } }}
           onClick={() => navigate('/notes')}
         >
           H
         </motion.div>
         
-        <div className="analytics-pill glass" onClick={() => setIsAnalyticsOpen(true)}>
+        <motion.div 
+          className="analytics-pill glass" 
+          onClick={() => setIsAnalyticsOpen(true)}
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.9, transition: { type: "spring", stiffness: 400, damping: 10 } }}
+        >
           <BarChart2 size={16} color="var(--color-primary-accent)" />
           <span>ANALYTICS</span>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
       
       <AnalyticsBottomSheet 
         isOpen={isAnalyticsOpen} 

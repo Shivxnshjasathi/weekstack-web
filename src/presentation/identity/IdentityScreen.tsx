@@ -16,8 +16,8 @@ const containerVariants: Variants = {
 };
 
 const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 20 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: "easeOut" } }
+  hidden: { opacity: 0, y: 30 },
+  show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 300, damping: 24 } }
 };
 
 export const IdentityScreen: React.FC = () => {
@@ -30,9 +30,33 @@ export const IdentityScreen: React.FC = () => {
   }, []);
 
   const handleThemeChange = (theme: string) => {
-    setActiveTheme(theme);
-    localStorage.setItem('hepta_theme', theme);
-    document.documentElement.className = `theme-${theme}`;
+    const applyTheme = () => {
+      setActiveTheme(theme);
+      localStorage.setItem('hepta_theme', theme);
+      document.documentElement.className = `theme-${theme}`;
+      
+      const themeColors: Record<string, string> = {
+        'obsidian': '#121212',
+        'daylight': '#F8F9FA',
+        'midnight': '#0B1121'
+      };
+      
+      let metaThemeColor = document.querySelector('meta[name="theme-color"]');
+      if (!metaThemeColor) {
+        metaThemeColor = document.createElement('meta');
+        metaThemeColor.setAttribute('name', 'theme-color');
+        document.head.appendChild(metaThemeColor);
+      }
+      metaThemeColor.setAttribute('content', themeColors[theme] || '#121212');
+    };
+
+    if (!document.startViewTransition) {
+      applyTheme();
+    } else {
+      document.startViewTransition(() => {
+        applyTheme();
+      });
+    }
   };
 
   const themes = [
@@ -106,9 +130,9 @@ export const IdentityScreen: React.FC = () => {
               <motion.div 
                 key={tech} 
                 className="skill-chip"
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.3 + (i * 0.05), duration: 0.3 }}
+                initial={{ opacity: 0, scale: 0.8, filter: 'blur(10px)' }}
+                animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+                transition={{ type: "spring", stiffness: 400, damping: 20, delay: 0.3 + (i * 0.05) }}
               >
                 {tech.toUpperCase()}
               </motion.div>

@@ -1,7 +1,7 @@
 .calendar-screen {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  flex: 1;
   background-color: var(--bg-color);
   color: var(--text-primary);
   overflow-y: auto;
@@ -95,7 +95,7 @@
   color: var(--text-primary);
 }
 
-.cal-cell:hover:not(.empty) {
+.cal-cell:hover:not(.empty):not(.selected) {
   background-color: var(--header-grey-2);
 }
 
@@ -106,8 +106,8 @@
 
 .cal-cell.selected {
   background-color: var(--color-primary-accent);
-  color: var(--bg-color);
-  font-weight: 600;
+  color: var(--bg-color) !important;
+  font-weight: 700;
 }
 
 .cal-cell.today-text {

@@ -47,11 +47,18 @@ export const DayHeader: React.FC<DayHeaderProps> = ({
           {isExpanded && (
             <motion.div 
               layout
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
+              initial={{ opacity: 0, height: 0, scale: 0.95 }}
+              animate={{ opacity: 1, height: 'auto', scale: 1 }}
+              exit={{ opacity: 0, height: 0, scale: 0.95 }}
               className="full-date-subtext"
             >
+              <motion.div 
+                style={{ height: '2px', backgroundColor: 'var(--color-primary-accent)', marginBottom: '8px', marginTop: '6px' }} 
+                initial={{ width: 0, opacity: 0 }}
+                animate={{ width: '40px', opacity: 1 }}
+                exit={{ width: 0, opacity: 0 }}
+                transition={{ duration: 0.4, ease: "easeOut" }}
+              />
               {fullDateStr}
             </motion.div>
           )}

@@ -10,12 +10,16 @@
   background-color: transparent;
   border-bottom: 1px solid rgba(255, 255, 255, 0.03);
   gap: 16px;
+  transition: background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.task-item.completed {
+  background-color: rgba(255, 255, 255, 0.01);
 }
 
 .task-item.completed .task-input {
   color: var(--text-secondary);
-  text-decoration: line-through;
-  opacity: 0.5;
+  opacity: 0.4;
 }
 
 .drag-handle {
@@ -39,6 +43,7 @@
   outline: none;
   font-family: inherit;
   font-weight: 400;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .task-input::placeholder {

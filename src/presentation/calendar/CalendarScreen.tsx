@@ -45,13 +45,18 @@ export const CalendarScreen: React.FC = () => {
   };
 
   const itemVariants: Variants = {
-    hidden: { opacity: 0, scale: 0.8 },
-    show: { opacity: 1, scale: 1 }
+    hidden: { opacity: 0, scale: 0.8, filter: 'blur(10px)' },
+    show: { opacity: 1, scale: 1, filter: 'blur(0px)', transition: { type: "spring", stiffness: 350, damping: 25 } }
   };
 
   return (
     <div className="calendar-screen">
-      <div className="cal-top-bar">
+      <motion.div 
+        className="cal-top-bar"
+        initial={{ opacity: 0, y: -20, filter: 'blur(5px)' }}
+        animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+        transition={{ type: "spring", stiffness: 300, damping: 25, delay: 0.1 }}
+      >
         <div className="cal-top-left">
           <ArrowLeft size={24} color="var(--text-primary)" onClick={() => navigate('/')} style={{cursor: 'pointer'}} />
           <span className="cal-title">{format(currentDate, 'MMMM yyyy')}</span>
@@ -60,7 +65,7 @@ export const CalendarScreen: React.FC = () => {
           <ArrowLeft size={24} color="var(--text-secondary)" onClick={handlePrevMonth} style={{cursor: 'pointer'}} />
           <ArrowRight size={24} color="var(--text-secondary)" onClick={handleNextMonth} style={{cursor: 'pointer'}} />
         </div>
-      </div>
+      </motion.div>
 
       <div className="cal-content">
         <div className="cal-days-header">
@@ -104,10 +109,10 @@ export const CalendarScreen: React.FC = () => {
           <motion.div 
             key={selectedDateKey}
             className="cal-agenda-container"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.2 }}
+            initial={{ opacity: 0, y: 20, filter: 'blur(10px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            exit={{ opacity: 0, y: -20, filter: 'blur(10px)' }}
+            transition={{ type: "spring", stiffness: 300, damping: 25 }}
             onClick={() => navigate(`/notes/${selectedDateKey}`)}
           >
             <div className="cal-agenda-header">

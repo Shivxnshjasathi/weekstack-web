@@ -1,9 +1,5 @@
 .notes-screen {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
+  flex: 1;
   background: var(--bg-color);
   z-index: 100;
   display: flex;
