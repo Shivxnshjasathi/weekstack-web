@@ -132,23 +132,32 @@ export function useHomeViewModel() {
       if (willBeCompleted && task.recurringType && task.recurringType > 0 && task.targetDate !== INBOX_DATE) {
         const tomorrow = format(addDays(parseISO(task.targetDate), 1), 'yyyy-MM-dd');
         
-        // Find max position for tomorrow
         const tomorrowTasks = await db.tasks.where('targetDate').equals(tomorrow).toArray();
-        const maxPosition = tomorrowTasks.length > 0 ? Math.max(...tomorrowTasks.map(t => t.position)) : -1;
         
-        await db.tasks.add({
-          text: task.text,
-          targetDate: tomorrow,
-          isCompleted: false,
-          position: maxPosition + 1,
-          lastUpdated: Date.now(),
-          recurringType: task.recurringType,
-          isFocusCompleted: false,
-          isMorningIntention: false,
-          duration: task.duration,
-          notes: task.notes,
-          subtasks: task.subtasks?.map(st => ({ ...st, isCompleted: false })) // Reset subtasks
-        });
+        // Prevent duplication if the recurring task is already scheduled for tomorrow
+        const alreadyExists = tomorrowTasks.some(t => 
+          (task.recurringGroupId && t.recurringGroupId === task.recurringGroupId) || 
+          (!task.recurringGroupId && t.text === task.text && t.recurringType && t.recurringType > 0)
+        );
+
+        if (!alreadyExists) {
+          const maxPosition = tomorrowTasks.length > 0 ? Math.max(...tomorrowTasks.map(t => t.position)) : -1;
+          
+          await db.tasks.add({
+            text: task.text,
+            targetDate: tomorrow,
+            isCompleted: false,
+            position: maxPosition + 1,
+            lastUpdated: Date.now(),
+            recurringType: task.recurringType,
+            recurringGroupId: task.recurringGroupId,
+            isFocusCompleted: false,
+            isMorningIntention: false,
+            duration: task.duration,
+            notes: task.notes,
+            subtasks: task.subtasks?.map(st => ({ ...st, isCompleted: false })) // Reset subtasks
+          });
+        }
       }
       
       await db.tasks.update(task.id, { isCompleted: willBeCompleted, lastUpdated: Date.now() });
