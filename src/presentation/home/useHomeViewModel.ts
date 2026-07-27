@@ -272,7 +272,7 @@ export function useHomeViewModel() {
     closeTimer();
   }, [closeTimer]);
 
-  const reorderTasks = useCallback(async (date: string, newOrder: Task[]) => {
+  const reorderTasks = useCallback(async (_date: string, newOrder: Task[]) => {
     // Optimistic update isn't strictly necessary since Dexie is fast, but we update DB directly
     const updates = newOrder.map((task, index) => ({
       id: task.id,

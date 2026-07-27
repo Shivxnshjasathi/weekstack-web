@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import type { Task } from '../../../domain/model/models';
 import { motion, useDragControls, AnimatePresence, Reorder } from 'framer-motion';
 import type { PanInfo } from 'framer-motion';
-import { CheckSquare, Square, MoreVertical, Maximize2, Timer, Clock, Bell, Inbox, ArrowRight, XCircle, Repeat, AlignLeft, Trash2, GripVertical } from 'lucide-react';
+import { CheckSquare, Square, MoreVertical, Maximize2, Timer, Clock, Bell, Inbox, ArrowRight, XCircle, Repeat, AlignLeft, Trash2 } from 'lucide-react';
 import clsx from 'clsx';
 import { createPortal } from 'react-dom';
 import './TaskItem.css';
@@ -42,7 +42,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
   const verticalDragControls = useDragControls();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [menuCoords, setMenuCoords] = useState<{ top?: number, bottom?: number, right: number } | null>(null);
-  const timeoutRef = React.useRef<NodeJS.Timeout>();
+  const timeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastPosRef = React.useRef<{x: number, y: number} | null>(null);
 
   const handlePointerDown = (e: React.PointerEvent) => {
@@ -65,7 +65,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
   const cancelLongPress = () => {
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
-      timeoutRef.current = undefined;
+      timeoutRef.current = null;
     }
     lastPosRef.current = null;
   };
