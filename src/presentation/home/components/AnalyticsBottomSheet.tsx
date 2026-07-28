@@ -4,6 +4,7 @@ import { X, CheckCircle, Clock, Target } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { format, subDays, isSameDay } from 'date-fns';
 import { db } from '../../../data/db';
+import type { Task } from '../../../domain/model/models';
 import './AnalyticsBottomSheet.css';
 
 interface Props {
@@ -11,9 +12,11 @@ interface Props {
   onClose: () => void;
 }
 
+const EMPTY_TASKS: Task[] = [];
+
 export const AnalyticsBottomSheet: React.FC<Props> = ({ isOpen, onClose }) => {
   // Query all tasks (we'll filter in memory since dataset is small for a personal app)
-  const allTasks = useLiveQuery(() => db.tasks.toArray(), []) || [];
+  const allTasks = useLiveQuery(() => db.tasks.toArray(), []) || EMPTY_TASKS;
 
   // Calculate Stats
   const stats = useMemo(() => {
