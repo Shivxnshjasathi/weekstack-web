@@ -1,32 +1,70 @@
-# React + TypeScript + Vite
+# Hepta (Weekstack PWA)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Hepta is a personal productivity Progressive Web Application (PWA) designed to help you manage tasks, calendar events, milestones, and daily notes seamlessly.
 
-Currently, two official plugins are available:
+## Key Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Task Management**: Keep track of your subtasks, recurring tasks, and morning intentions.
+- **Milestone Tracking**: Plan and track monthly milestones.
+- **Calendar Events**: Manage your daily events with a built-in calendar view.
+- **Daily Notes**: Write down personal and work notes for each day.
+- **Offline Capabilities**: Built with offline-first support using Dexie (IndexedDB wrapper) for fast and reliable data storage locally.
+- **Smooth Animations**: Enhances user experience with fluid page transitions and interactions using Framer Motion.
+- **PWA Support**: Installable as a progressive web application on both mobile and desktop environments.
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Framework**: [React 19](https://react.dev/)
+- **Language**: [TypeScript](https://www.typescriptlang.org/)
+- **Build Tool**: [Vite](https://vitejs.dev/)
+- **Routing**: [React Router](https://reactrouter.com/)
+- **Local Database**: [Dexie.js](https://dexie.org/)
+- **Animations**: [Framer Motion](https://www.framer.com/motion/)
+- **Icons**: [Lucide React](https://lucide.dev/)
+- **Date Utilities**: [date-fns](https://date-fns.org/)
 
-## Expanding the Oxlint configuration
+## Getting Started
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+### Prerequisites
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+- Node.js (v18 or higher recommended)
+- npm or yarn or pnpm
+
+### Installation
+
+1. Clone the repository:
+   ```bash
+   git clone <repository-url>
+   cd hepta
+   ```
+
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+
+### Development
+
+To start the development server with Hot Module Replacement (HMR):
+
+```bash
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+### Build
+
+To build the application for production:
+
+```bash
+npm run build
+```
+
+This will create a `dist` folder containing the compiled assets and the PWA service worker.
+
+### Linting
+
+To run the linter (using oxlint):
+
+```bash
+npm run lint
+```
