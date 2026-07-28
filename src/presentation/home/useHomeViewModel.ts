@@ -241,7 +241,7 @@ export function useHomeViewModel() {
         const dayTasks = await db.tasks.where('targetDate').equals(d).toArray();
         const maxPos = dayTasks.length > 0 ? Math.max(...dayTasks.map(t => t.position)) : -1;
         
-        const { id, ...rest } = task;
+        const { id: _id, ...rest } = task;
         await db.tasks.add({
           ...rest,
           targetDate: d,

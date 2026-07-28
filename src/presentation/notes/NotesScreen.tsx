@@ -55,6 +55,7 @@ export const NotesScreen: React.FC = () => {
   React.useEffect(() => {
     setWorkContent(dailyNote?.workContent || '');
     setPersonalContent(dailyNote?.personalContent || '');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dailyNote?.id, selectedDateKey]);
 
   const handleSave = async (work: string, personal: string) => {
@@ -84,6 +85,7 @@ export const NotesScreen: React.FC = () => {
       handleSave(workContent, personalContent);
     }, 1000);
     return () => clearTimeout(timeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [workContent, personalContent]);
 
   const toggleTask = async (id: number | undefined, currentCompleted: boolean) => {
