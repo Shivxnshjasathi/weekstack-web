@@ -42,11 +42,17 @@ const AnimatedRoutes = () => {
   )
 }
 
+import { Analytics } from '@vercel/analytics/react'
+
 function App() {
   return (
     <Router>
       <div className="grain-overlay" />
+      <div className="desktop-popup glass">
+        📱 For the best experience, please use a smartphone.
+      </div>
       <AnimatedRoutes />
+      <Analytics />
     </Router>
   )
 }

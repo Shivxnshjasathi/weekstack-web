@@ -1,6 +1,6 @@
 .day-header {
   width: 100%;
-  padding: 32px 24px;
+  padding: 28px 24px;
   cursor: pointer;
   position: relative;
   overflow: hidden;
@@ -9,7 +9,7 @@
 }
 
 .day-header.expanded {
-  padding: 24px 24px;
+  padding: 20px 24px;
 }
 
 .day-header-content {
@@ -22,12 +22,12 @@
 
 .day-name {
   font-family: var(--font-header);
-  font-size: 42px;
+  font-size: 48px;
   letter-spacing: 1px;
   color: var(--text-primary);
   font-weight: 800;
   text-transform: uppercase;
-  line-height: 1.1;
+  line-height: 1;
 }
 
 .day-header.expanded .day-name {

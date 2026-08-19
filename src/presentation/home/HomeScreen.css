@@ -11,7 +11,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px 24px;
+  padding: 16px 24px 8px 24px;
   flex-shrink: 0;
   max-width: 1200px;
   width: 100%;
@@ -19,19 +19,21 @@
 }
 
 .logo-text {
-  font-size: 14px;
+  font-size: 11px;
   letter-spacing: 4px;
   color: var(--text-secondary);
   opacity: 0.8;
-  font-weight: 500;
+  font-weight: 600;
+  text-transform: uppercase;
 }
 
 .settings-btn {
-  font-size: 11px;
-  letter-spacing: 2px;
+  font-size: 10px;
+  letter-spacing: 3px;
   color: var(--text-secondary);
   opacity: 0.8;
-  font-weight: 500;
+  font-weight: 600;
+  text-transform: uppercase;
   background: none;
   border: none;
   cursor: pointer;
@@ -110,7 +112,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
   z-index: 10;
   pointer-events: none;
 }
@@ -120,56 +122,40 @@
 }
 
 .nexus-node {
-  width: 60px;
-  height: 60px;
-  background-color: var(--color-primary-accent);
-  color: var(--bg-color);
+  width: 64px;
+  height: 64px;
+  background-color: #FFFFFF;
+  color: #000000;
   border-radius: 20px;
   display: flex;
   justify-content: center;
   align-items: center;
   font-weight: 800;
   font-family: var(--font-header);
-  font-size: 28px;
+  font-size: 32px;
   cursor: pointer;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.4);
-  animation: ambient-glow 4s infinite ease-in-out;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+  transition: transform 0.2s ease;
 }
 
 .analytics-pill {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 16px 24px;
-  border-radius: 30px;
-  background-color: var(--header-grey-3);
+  padding: 16px 28px;
+  border-radius: 32px;
+  background-color: #1A1A1A;
+  border: 1px solid rgba(255, 255, 255, 0.05);
   cursor: pointer;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+  transition: background-color 0.2s ease;
 }
 
 .analytics-pill span {
-  font-size: 13px;
-  letter-spacing: 1.5px;
+  font-size: 12px;
+  letter-spacing: 2px;
   font-weight: 600;
-  color: var(--text-primary);
+  color: #FFFFFF;
 }
 
-/* RESPONSIVE GRID FOR DESKTOP/TABLET */
-@media (min-width: 800px) {
-  .list-container {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-    gap: 24px;
-    align-items: flex-start;
-    padding: 24px;
-  }
-  
-  .day-section {
-    max-width: 100%; /* Fill the grid column */
-  }
 
-  /* Make Inbox span full width on large screens */
-  .inbox-section {
-    grid-column: 1 / -1;
-  }
-}

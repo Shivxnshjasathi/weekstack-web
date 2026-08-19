@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ShieldAlert } from 'lucide-react';
+import { ArrowLeft, ShieldAlert, MessageSquare, Bug, Smartphone } from 'lucide-react';
 import { motion } from 'framer-motion';
 import type { Variants } from 'framer-motion';
 import './IdentityScreen.css';
@@ -140,11 +140,67 @@ export const IdentityScreen: React.FC = () => {
           </div>
         </motion.div>
 
+        <motion.div className="id-section" variants={itemVariants}>
+          <h2 className="id-section-title">DOWNLOAD APP</h2>
+          <motion.div 
+            className="id-flex-row id-legal" 
+            onClick={() => window.open('https://www.indusappstore.com/apps/productivity/hepta/com.zincstate.hepta?page=details&id=com.zincstate.hepta', '_blank')} 
+            style={{ cursor: 'pointer' }}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+          >
+            <Smartphone size={20} color="var(--color-primary-accent)" />
+            <div className="id-flex-col" style={{marginLeft: '12px'}}>
+              <span className="id-label-large">Get it on Indus App Store</span>
+              <span className="id-body-small">Download the native Android app</span>
+            </div>
+          </motion.div>
+        </motion.div>
+
+        <motion.div className="id-section" variants={itemVariants}>
+          <h2 className="id-section-title">INSTALL ON iOS</h2>
+          <div className="id-body-small-light" style={{ padding: '16px', backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)', color: 'var(--text-secondary)' }}>
+            <p style={{ marginBottom: '8px' }}><strong style={{ color: 'var(--text-primary)' }}>1.</strong> Open this website in <strong>Safari</strong> on your iPhone or iPad.</p>
+            <p style={{ marginBottom: '8px' }}><strong style={{ color: 'var(--text-primary)' }}>2.</strong> Tap the <strong>Share</strong> button at the bottom of the screen.</p>
+            <p><strong style={{ color: 'var(--text-primary)' }}>3.</strong> Scroll down and select <strong>"Add to Home Screen"</strong>. HEPTA will now function exactly like a native iOS app!</p>
+          </div>
+        </motion.div>
+
         <motion.div className="id-section" style={{ borderBottom: 'none' }} variants={itemVariants}>
-          <p className="id-body-small-light" style={{ fontStyle: 'italic' }}>
+          <p className="id-body-small-light" style={{ fontStyle: 'italic', marginBottom: '32px' }}>
             Take control of your time, eliminate the noise, and master your week with HEPTA.
           </p>
-          <h2 className="id-section-title">LEGAL & COMPLIANCE</h2>
+          
+          <h2 className="id-section-title">SUPPORT & LEGAL</h2>
+          
+          <motion.div 
+            className="id-flex-row id-legal" 
+            onClick={() => window.open('https://docs.google.com/forms/d/e/1FAIpQLSf06Nedq2q0U_YFDZtgf7W8PEJiyurRM88e4vK8efvfqAyUxw/viewform?usp=header', '_blank')} 
+            style={{ cursor: 'pointer', marginBottom: '16px' }}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+          >
+            <MessageSquare size={20} color="var(--color-primary-accent)" />
+            <div className="id-flex-col" style={{marginLeft: '12px'}}>
+              <span className="id-label-large">Leave a Review</span>
+              <span className="id-body-small">Share your experience and feedback</span>
+            </div>
+          </motion.div>
+
+          <motion.div 
+            className="id-flex-row id-legal" 
+            onClick={() => window.open('https://docs.google.com/forms/d/e/1FAIpQLSdJ5Wo9FB9RaPZ2_LnK8WCwtFb5ytpIlKYLvajJKiev3jTSGw/viewform?usp=header', '_blank')} 
+            style={{ cursor: 'pointer', marginBottom: '16px' }}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+          >
+            <Bug size={20} color="var(--color-primary-accent)" />
+            <div className="id-flex-col" style={{marginLeft: '12px'}}>
+              <span className="id-label-large">Report a Bug</span>
+              <span className="id-body-small">Help us fix issues and improve HEPTA</span>
+            </div>
+          </motion.div>
+
           <motion.div 
             className="id-flex-row id-legal" 
             onClick={() => navigate('/privacy')} 

@@ -268,7 +268,7 @@ export const HomeScreen: React.FC = () => {
         )}
         
         {/* Padding for bottom nav */}
-        <div style={{ height: '200px' }}></div>
+        <div style={{ height: '200px', flexShrink: 0, width: '100%' }}></div>
       </motion.div>
 
       <motion.div 
