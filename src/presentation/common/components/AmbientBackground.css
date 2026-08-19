@@ -1,0 +1,39 @@
+.ambient-background {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.aurora {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 150vw;
+  height: 150vh;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 50% 50%, rgba(var(--color-primary-accent-rgb), 0.15) 0%, transparent 60%);
+  filter: blur(80px);
+  animation: aurora-shift 20s infinite alternate ease-in-out;
+}
+
+.aurora:nth-child(2) {
+  background: radial-gradient(circle at 30% 70%, rgba(var(--color-primary-accent-rgb), 0.1) 0%, transparent 50%);
+  animation: aurora-shift-2 25s infinite alternate ease-in-out;
+}
+
+@keyframes aurora-shift {
+  0% { transform: translate(-50%, -50%) rotate(0deg) scale(1); }
+  50% { transform: translate(-40%, -60%) rotate(10deg) scale(1.1); }
+  100% { transform: translate(-60%, -40%) rotate(-5deg) scale(0.9); }
+}
+
+@keyframes aurora-shift-2 {
+  0% { transform: translate(-50%, -50%) rotate(0deg) scale(1); }
+  50% { transform: translate(-60%, -30%) rotate(-15deg) scale(1.2); }
+  100% { transform: translate(-40%, -70%) rotate(5deg) scale(0.8); }
+}

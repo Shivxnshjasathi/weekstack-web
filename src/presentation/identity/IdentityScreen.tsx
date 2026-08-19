@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ShieldAlert, MessageSquare, Bug, Smartphone } from 'lucide-react';
+import { ArrowLeft, ShieldAlert, MessageSquare, Bug, Smartphone, Play } from 'lucide-react';
 import { motion } from 'framer-motion';
 import type { Variants } from 'framer-motion';
 import './IdentityScreen.css';
@@ -96,9 +96,23 @@ export const IdentityScreen: React.FC = () => {
 
         <motion.div className="id-section" variants={itemVariants}>
           <h2 className="id-section-title">THE HEPTA PHILOSOPHY</h2>
-          <p className="id-body-small-light">
+          <p className="id-body-small-light" style={{ marginBottom: '24px' }}>
             We believe that productivity thrives in a 'Flow State'. HEPTA is engineered to remove distractions with a sleek, dark-mode-first aesthetic (Obsidian & Indigo) that feels premium and calming. Every interaction, from checking off a task to shifting an intention to tomorrow, is designed to be frictionless.
           </p>
+
+          <motion.div 
+            className="id-flex-row id-legal" 
+            onClick={() => navigate('/onboarding')} 
+            style={{ cursor: 'pointer', backgroundColor: 'rgba(var(--color-primary-accent-rgb), 0.1)', border: '1px solid rgba(var(--color-primary-accent-rgb), 0.2)' }}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+          >
+            <Play size={20} color="var(--color-primary-accent)" />
+            <div className="id-flex-col" style={{marginLeft: '12px'}}>
+              <span className="id-label-large" style={{ color: 'var(--color-primary-accent)' }}>Explore Features</span>
+              <span className="id-body-small">Watch the introduction stories again</span>
+            </div>
+          </motion.div>
         </motion.div>
 
         <motion.div className="id-section" variants={itemVariants}>

@@ -7,6 +7,7 @@ const IdentityScreen = React.lazy(() => import('./presentation/identity/Identity
 const CalendarScreen = React.lazy(() => import('./presentation/calendar/CalendarScreen').then(m => ({ default: m.CalendarScreen })))
 const NotesScreen = React.lazy(() => import('./presentation/notes/NotesScreen').then(m => ({ default: m.NotesScreen })))
 const PrivacyPolicyScreen = React.lazy(() => import('./presentation/about/PrivacyPolicyScreen').then(m => ({ default: m.PrivacyPolicyScreen })))
+const OnboardingStory = React.lazy(() => import('./presentation/onboarding/OnboardingStory').then(m => ({ default: m.OnboardingStory })))
 
 const PageWrapper = ({ children }: { children: React.ReactNode }) => (
   <motion.div
@@ -20,8 +21,17 @@ const PageWrapper = ({ children }: { children: React.ReactNode }) => (
   </motion.div>
 )
 
+import { Navigate } from 'react-router-dom'
+
+
 const AnimatedRoutes = () => {
   const location = useLocation()
+  const hasSeenOnboarding = localStorage.getItem('hasSeenOnboarding') === 'true';
+
+  if (!hasSeenOnboarding && location.pathname !== '/onboarding' && location.pathname !== '/privacy') {
+    return <Navigate to="/onboarding" replace />;
+  }
+
   return (
     <AnimatePresence mode="wait">
       <Suspense fallback={
@@ -31,6 +41,7 @@ const AnimatedRoutes = () => {
       }>
         <Routes location={location} key={location.pathname}>
           <Route path="/" element={<PageWrapper><HomeScreen /></PageWrapper>} />
+          <Route path="/onboarding" element={<OnboardingStory />} />
           <Route path="/identity" element={<PageWrapper><IdentityScreen /></PageWrapper>} />
           <Route path="/calendar" element={<PageWrapper><CalendarScreen /></PageWrapper>} />
           <Route path="/notes" element={<PageWrapper><NotesScreen /></PageWrapper>} />
@@ -43,10 +54,12 @@ const AnimatedRoutes = () => {
 }
 
 import { Analytics } from '@vercel/analytics/react'
+import { AmbientBackground } from './presentation/common/components/AmbientBackground'
 
 function App() {
   return (
     <Router>
+      <AmbientBackground />
       <div className="grain-overlay" />
       <div className="desktop-popup glass">
         📱 For the best experience, please use a smartphone.

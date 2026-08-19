@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Play, Pause, RotateCcw, CheckCircle2 } from 'lucide-react';
+import { X, Play, Pause, RotateCcw, CheckCircle2, CloudRain } from 'lucide-react';
 import type { Task } from '../../../domain/model/models';
 import './FocusTimerScreen.css';
 
@@ -15,6 +15,72 @@ export const FocusTimerScreen: React.FC<FocusTimerScreenProps> = ({ task, durati
   const [timeLeft, setTimeLeft] = useState(durationMinutes * 60);
   const [isActive, setIsActive] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
+  const [isNoiseActive, setIsNoiseActive] = useState(false);
+
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const gainNodeRef = useRef<GainNode | null>(null);
+
+  const initAudio = () => {
+    if (audioCtxRef.current) return;
+    
+    const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+    const ctx = new AudioContextClass();
+    audioCtxRef.current = ctx;
+
+    const bufferSize = 2 * ctx.sampleRate;
+    const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const output = noiseBuffer.getChannelData(0);
+    
+    // Generate Brown Noise
+    let lastOut = 0;
+    for (let i = 0; i < bufferSize; i++) {
+      const white = Math.random() * 2 - 1;
+      output[i] = (lastOut + (0.02 * white)) / 1.02;
+      lastOut = output[i];
+      output[i] *= 3.5;
+    }
+
+    const noiseSource = ctx.createBufferSource();
+    noiseSource.buffer = noiseBuffer;
+    noiseSource.loop = true;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 400;
+
+    const gainNode = ctx.createGain();
+    gainNode.gain.value = 0.5; // default volume
+    gainNodeRef.current = gainNode;
+
+    noiseSource.connect(filter);
+    filter.connect(gainNode);
+    gainNode.connect(ctx.destination);
+
+    noiseSource.start();
+    ctx.suspend();
+  };
+
+  const toggleNoise = () => {
+    if (!audioCtxRef.current) initAudio();
+    const ctx = audioCtxRef.current;
+    if (ctx) {
+      if (isNoiseActive) {
+        ctx.suspend();
+      } else {
+        ctx.resume();
+      }
+      setIsNoiseActive(!isNoiseActive);
+    }
+  };
+
+  // Cleanup audio on unmount
+  useEffect(() => {
+    return () => {
+      if (audioCtxRef.current) {
+        audioCtxRef.current.close();
+      }
+    };
+  }, []);
 
   useEffect(() => {
     let interval: ReturnType<typeof setInterval> | null = null;
@@ -140,6 +206,7 @@ export const FocusTimerScreen: React.FC<FocusTimerScreenProps> = ({ task, durati
               >
                 <RotateCcw size={24} />
               </motion.button>
+              
               <motion.button 
                 className="control-btn primary" 
                 onClick={toggleTimer}
@@ -149,7 +216,19 @@ export const FocusTimerScreen: React.FC<FocusTimerScreenProps> = ({ task, durati
               >
                 {isActive ? <Pause size={32} /> : <Play size={32} style={{ marginLeft: 4 }} />}
               </motion.button>
-              <div style={{ width: 64 }} /> {/* Spacer for balance */}
+
+              <motion.button 
+                className={`control-btn secondary ${isNoiseActive ? 'active' : ''}`}
+                onClick={toggleNoise}
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
+                style={{ 
+                  color: isNoiseActive ? 'var(--bg-color)' : 'var(--text-primary)',
+                  backgroundColor: isNoiseActive ? 'var(--text-primary)' : 'rgba(255, 255, 255, 0.1)'
+                }}
+              >
+                <CloudRain size={24} />
+              </motion.button>
             </>
           ) : (
             <motion.button 

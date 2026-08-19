@@ -36,9 +36,17 @@ body {
 }
 
 @keyframes ambient-glow {
-  0% { box-shadow: 0 0 20px 0px rgba(var(--color-primary-accent-rgb), 0.2); }
-  50% { box-shadow: 0 0 40px 10px rgba(var(--color-primary-accent-rgb), 0.5); }
-  100% { box-shadow: 0 0 20px 0px rgba(var(--color-primary-accent-rgb), 0.2); }
+  0% {
+    box-shadow: 0 0 20px 0px rgba(var(--color-primary-accent-rgb), 0.2);
+  }
+
+  50% {
+    box-shadow: 0 0 40px 10px rgba(var(--color-primary-accent-rgb), 0.5);
+  }
+
+  100% {
+    box-shadow: 0 0 20px 0px rgba(var(--color-primary-accent-rgb), 0.2);
+  }
 }
 
 #root {
@@ -77,8 +85,15 @@ body {
 }
 
 @keyframes slideIn {
-  from { transform: translateX(120%); opacity: 0; }
-  to { transform: translateX(0); opacity: 1; }
+  from {
+    transform: translateX(120%);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
 }
 
 button {
