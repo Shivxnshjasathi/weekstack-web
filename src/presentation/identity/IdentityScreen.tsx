@@ -155,10 +155,35 @@ export const IdentityScreen: React.FC = () => {
         </motion.div>
 
         <motion.div className="id-section" variants={itemVariants}>
-          <h2 className="id-section-title">DOWNLOAD APP</h2>
+          <h2 className="id-section-title">DOWNLOAD ON PLAY STORE</h2>
           <motion.div 
             className="id-flex-row id-legal" 
-            onClick={() => window.open('https://www.indusappstore.com/apps/productivity/hepta/com.zincstate.hepta?page=details&id=com.zincstate.hepta', '_blank')} 
+            onClick={() => window.open('https://play.google.com/store/apps/details?id=com.zincstate.hepta', '_blank', 'noopener,noreferrer')} 
+            style={{ cursor: 'pointer' }}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+          >
+            <svg 
+              width={20} 
+              height={20} 
+              viewBox="0 0 24 24" 
+              fill="var(--color-primary-accent)"
+              style={{ flexShrink: 0 }}
+            >
+              <path d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594zM1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924zm12.207 10.065l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179l11.04 10.973zm0 2.067l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54-3.23-3.21z" />
+            </svg>
+            <div className="id-flex-col" style={{marginLeft: '12px'}}>
+              <span className="id-label-large">Get it on Google Play</span>
+              <span className="id-body-small">Download the native Android app</span>
+            </div>
+          </motion.div>
+        </motion.div>
+
+        <motion.div className="id-section" variants={itemVariants}>
+          <h2 className="id-section-title">INDUS APP STORE</h2>
+          <motion.div 
+            className="id-flex-row id-legal" 
+            onClick={() => window.open('https://www.indusappstore.com/apps/productivity/hepta/com.zincstate.hepta?page=details&id=com.zincstate.hepta', '_blank', 'noopener,noreferrer')} 
             style={{ cursor: 'pointer' }}
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
@@ -166,7 +191,7 @@ export const IdentityScreen: React.FC = () => {
             <Smartphone size={20} color="var(--color-primary-accent)" />
             <div className="id-flex-col" style={{marginLeft: '12px'}}>
               <span className="id-label-large">Get it on Indus App Store</span>
-              <span className="id-body-small">Download the native Android app</span>
+              <span className="id-body-small">Download for Android via Indus</span>
             </div>
           </motion.div>
         </motion.div>

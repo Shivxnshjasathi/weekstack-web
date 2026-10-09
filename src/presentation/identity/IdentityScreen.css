@@ -154,6 +154,14 @@
   margin-bottom: 48px;
 }
 
+.id-label-large {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  margin-bottom: 2px;
+  color: var(--text-primary);
+}
+
 .id-label-medium {
   font-size: 14px;
   font-weight: 500;
